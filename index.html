@@ -220,7 +220,7 @@ function render(){
  <section class="now" style="--c:var(--${lv})"><div class="lbl">${t.now} · ${t[k]}</div>
   <div class="big">${lv==="lo"?t.lo:t.hi}</div><div class="pr">${price(k).toFixed(0)} ${t.ore} <span style="font-weight:400;font-size:17px">${endT?t.until(endT):""}</span></div>
   <div class="hint">${lv==="lo"?t.goNow:t.waitTo(whenTxt(nextCheap))}</div></section>
- ${wxHtml()}
+ ${elNowHtml()}${wxHtml()}
  <div class="tips">${tip("dryer")}${tip("car")}${S.tub.kwh>0?tip("tub"):""}</div>
  ${planHtml()}
  <div class="warn${dinner?" dinner":""}"><b>${dinner?t.dinT:t.warnT}</b><p>${dinner?t.dinP:t.warnP}</p><div class="tiers">${TIERS.map(([a,b])=>`<span>${a}: ${b} kr</span>`).join("")}</div></div>
@@ -261,6 +261,11 @@ const C={no:{
  bT:"Sjekk mot regningen",bP:m=>`Finn forbruket for ${m} i Elvia-appen eller på strømregningen, og sammenlign med kalkulatoren.`,bL:m=>`Forbruk i ${m} (kWh)`,bEst:(e,b,d)=>`Kalkulatoren regner ${e} kWh, regningen sier ${b} kWh (${d} %).`,bFit:"Juster oppvarmingen så kalkulatoren stemmer",bOk:"Kalkulatoren treffer godt.",
  icsT:"Påminnelse kl. 22",icsP:"Legger inn en påminnelse i kalenderen på hverdager kl. 22: «Nå er strømmen billig». På iPhone åpnes den i Kalender, på Samsung trykker dere på filen som lastes ned.",icsB:"Legg til påminnelse i kalenderen",icsS:"Nå er strømmen billig",icsD:"Start tørketrommel, lading og boblebad nå. Én stor ting om gangen.",
  hT:"Helligdager",hP:"På helligdager er nettleien billig hele døgnet, akkurat som i helgene.",zT:"Tekststørrelse",z1:"Normal",z2:"Stor",z3:"Ekstra stor",
+ elT:"Fra Elvia-måleren",elY:(k,p,c)=>`I går brukte dere ${k} kWh, ca. ${p} kr. ${c} % av det var på billig tid.`,elMax:(a,f)=>`Månedens 3 topptimer er i snitt ${a} kW, som gir ${f} kr i fastledd.`,
+ elCon:"Koble til Elvia",elHow:"Da henter appen det faktiske forbruket time for time fra strømmåleren, og fyller inn nettleie-trinnet automatisk. Dette settes opp én gang:",
+ elSteps:["Logg inn på Min side hos Elvia (elvia.no), velg hovedkontoen og fanen «Tilganger».","Under «Tilgang til data» trykker du «Opprett token for målerverdier i API», velger måleren, gir den et navn og trykker «Opprett». Kopier tokenet.","Lim det inn i Supabase (Edge Functions → Secrets) med navnet ELVIA_TOKEN, og legg inn funksjonen «elvia»."],
+ elSafe:"Tokenet lagres bare i databasen, aldri på telefonene eller i appen.",elBad:"Elvia godtar ikke tokenet. Lag et nytt på Min side og bytt ELVIA_TOKEN i Supabase.",elErr:"Fikk ikke hentet data fra Elvia akkurat nå. Prøver igjen om en time.",elNo:"Ingen målerdata for i går ennå. Elvia publiserer dem vanligvis i løpet av morgenen.",
+ elTop:"Månedens 3 timer med høyest forbruk (fyller inn nettleie-trinnet automatisk):",elAt:t=>`Hentet fra Elvia ${t}.`,
  sync:{on:"Synket. Endringer lagres og vises på alle telefonene.",saving:"Lagrer …",ro:"",off:"Lagret på denne telefonen. Synker når nettet er tilbake.",err:"Fikk ikke kontakt. Lagret på telefonen, prøver igjen snart.",wait:"Kobler til …"},
  f:{kwh:"kWh per dag",kwhJan:"kWh per dag i januar",kwhWin:"kWh per dag om vinteren",kwCook:"Maks effekt samtidig (kW)",carM:"Bilmodell",dryT:"Type tørketrommel",cond:"Kondens (eldre, ca. 3,5 kWh)",hp:"Varmepumpe (ca. 1,8 kWh)",otherCar:"Annen / vet ikke",shift:"Kan flyttes til natt",kw:"Effekt (kW)",km:"Kjøring per uke (km)",per:"kWh per mil",n:"Ganger per uke",kwhRun:"kWh per gang"},
  L:{heat:["Oppvarming (Daikin varmepumpe m.m.)","Daikin-varmepumpen, panelovner og varmekabler. Dette er ofte 60 % av strømmen i et hus.",
@@ -306,6 +311,11 @@ const C={no:{
  bT:"Check against the bill",bP:m=>`Find the use for ${m} in the Elvia app or on the bill, and compare with the calculator.`,bL:m=>`Use in ${m} (kWh)`,bEst:(e,b,d)=>`The calculator says ${e} kWh, the bill says ${b} kWh (${d}%).`,bFit:"Adjust heating so the calculator matches",bOk:"The calculator is close.",
  icsT:"Reminder at 22:00",icsP:"Adds a weekday 22:00 reminder to the phone calendar: “Power is cheap now”. On iPhone it opens in Calendar; on Samsung tap the downloaded file.",icsB:"Add reminder to calendar",icsS:"Power is cheap now",icsD:"Start the dryer, charging and hot tub now. One big thing at a time.",
  hT:"Public holidays",hP:"On public holidays the grid fee is cheap all day, just like weekends.",zT:"Text size",z1:"Normal",z2:"Large",z3:"Extra large",
+ elT:"From the Elvia meter",elY:(k,p,c)=>`Yesterday you used ${k} kWh, about ${p} kr. ${c}% of it was in cheap time.`,elMax:(a,f)=>`This month's 3 top hours average ${a} kW, giving ${f} kr in fixed fee.`,
+ elCon:"Connect Elvia",elHow:"The app then fetches actual hourly use from the meter and fills in the grid step automatically. Set up once:",
+ elSteps:["Log in to Elvia's Min side (elvia.no), pick the main account and the “Tilganger” tab.","Under “Tilgang til data”, choose “Opprett token for målerverdier i API”, pick the meter, name it and press “Opprett”. Copy the token.","Paste it into Supabase (Edge Functions → Secrets) as ELVIA_TOKEN, and add the “elvia” function."],
+ elSafe:"The token is only stored in the database, never on the phones or in the app.",elBad:"Elvia doesn't accept the token. Make a new one on Min side and replace ELVIA_TOKEN in Supabase.",elErr:"Couldn't get data from Elvia right now. Will retry in an hour.",elNo:"No meter data for yesterday yet. Elvia usually publishes it during the morning.",
+ elTop:"This month's 3 highest-use hours (fills in the grid step automatically):",elAt:t=>`Fetched from Elvia ${t}.`,
  sync:{on:"Synced. Changes are saved and shown on every phone.",saving:"Saving …",ro:"",off:"Saved on this phone. Will sync when back online.",err:"Couldn't connect. Saved on the phone, will retry soon.",wait:"Connecting …"},
  f:{kwh:"kWh per day",kwhJan:"kWh per day in January",kwhWin:"kWh per day in winter",kwCook:"Max power at once (kW)",carM:"Car model",dryT:"Dryer type",cond:"Condenser (older, about 3.5 kWh)",hp:"Heat pump (about 1.8 kWh)",otherCar:"Other / don't know",shift:"Can move to night",kw:"Power (kW)",km:"Driving per week (km)",per:"kWh per 10 km",n:"Times per week",kwhRun:"kWh per run"},
  L:{heat:["Heating (Daikin heat pump etc.)","The Daikin heat pump, panel heaters and floor heating. Often 60% of a house's power.",
@@ -436,6 +446,36 @@ function planHtml(){const c=C[lang],now=osloNow(),bl=blocks(now,48),st=bl.find(b
  ${rows.length?`<ul class="pln">${rows.join("")}</ul>${spill?`<p class="mut" style="margin-top:8px">${c.plSpill}</p>`:""}`:""}</details>`}
 $("app").addEventListener("change",e=>{const k=e.target.dataset.plan;if(!k)return;planSel=planSel.filter(x=>x!==k);if(e.target.checked)planSel.push(k);store.set("sp_plan",JSON.stringify(planSel));render()});
 $("app").addEventListener("toggle",e=>{if(e.target.id==="planBox")store.set("sp_planOpen",e.target.open?"1":"")},true);
+/* ---- Elvia meter data (via Supabase function that holds the Elvia token) ---- */
+let EL=(()=>{try{return JSON.parse(store.get("sp_el","null"))}catch(e){return null}})(),elState=EL?"ok":"wait";
+const OSP=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
+function osloOf(d){const p=Object.fromEntries(OSP.formatToParts(d).map(x=>[x.type,x.value]));return new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour))}
+function walkPts(o,out){if(Array.isArray(o)){o.forEach(x=>walkPts(x,out));return out}if(o&&typeof o==="object"){if(typeof o.startTime==="string"&&typeof o.value==="number")out.push({t:o.startTime,v:o.value});else for(const k in o)walkPts(o[k],out)}return out}
+function parseEl(r){const seen={},hours=[];for(const x of walkPts(r.mv,[])){const d=new Date(x.t);if(isNaN(d)||seen[x.t])continue;seen[x.t]=1;hours.push({t:d.getTime(),v:x.v})}hours.sort((a,b)=>a.t-b.t);
+ let max=[];const aggs=[];(function f(o){if(Array.isArray(o))o.forEach(f);else if(o&&typeof o==="object"){if(Array.isArray(o.maxHours))aggs.push(o);for(const k in o)f(o[k])}})(r.mh);
+ const cur=aggs.find(a=>a.noOfMonthsBack===0)||aggs[0];if(cur)max=walkPts(cur.maxHours,[]).map(x=>({t:new Date(x.t).getTime(),v:x.v})).filter(x=>!isNaN(x.t)).sort((a,b)=>b.v-a.v).slice(0,3);
+ return{hours,max,at:Date.now()}}
+async function loadElvia(){if(!pin)return;try{const r=await fetch(SUPA_URL+"/functions/v1/elvia",{method:"POST",headers:{apikey:SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({pin})});
+ if(!r.ok){elState=r.status===404?"notset":"err";return rerenderEl()}const j=await r.json();
+ if(j.error){elState=j.error==="no_token"?"notset":j.error==="bad_pin"?"err":"err";return rerenderEl()}
+ if(j.mv&&j.mv.httpStatus){elState=j.mv.httpStatus===401||j.mv.httpStatus===403?"badtoken":"err";return rerenderEl()}
+ EL=parseEl(j);elState="ok";store.set("sp_el",JSON.stringify(EL));
+ if(EL.max.length===3){const mKey=dk(osloNow()).slice(0,7),[a,b,c]=EL.max.map(x=>Math.round(x.v*10)/10);if(S.x.pm!==mKey||S.peak.a!==a||S.peak.b!==b||S.peak.c!==c){S.x.pm=mKey;S.peak={a,b,c};store.set("sp_calc",JSON.stringify(S));queueSave()}}
+ rerenderEl()}catch(e){elState=EL?"ok":"err";rerenderEl()}}
+function rerenderEl(){if(view==="now")render();if(view==="more")renderMore()}
+function elDay(offset){if(!EL||!EL.hours.length)return null;const now=osloNow(),key=dk(new Date(now.getTime()-offset*864e5)),hs=EL.hours.map(x=>{const o=osloOf(new Date(x.t));return{o,v:x.v,k:kind(o)}}).filter(x=>dk(x.o)===key);
+ if(!hs.length)return null;const tot=hs.reduce((a,x)=>a+x.v,0),cost=hs.reduce((a,x)=>a+x.v*price(x.k)/100,0),cheap=hs.filter(x=>x.k!=="day").reduce((a,x)=>a+x.v,0);return{hs,tot,cost,cheapPct:tot?cheap/tot*100:0,key}}
+function elNowHtml(){if(elState!=="ok")return"";const c=C[lang],y=elDay(1);if(!y)return"";
+ const mx=EL.max.length===3?avgOf(EL.max.map(x=>x.v)):0;
+ return `<div class="box"><h4>${c.elT}</h4><p>${c.elY(fmt(y.tot,0),kr(y.cost),fmt(y.cheapPct,0))}</p>${mx?`<p>${c.elMax(fmt(mx,1),kr(tierOf(mx)))}</p>`:""}</div>`}
+function elMoreHtml(){const c=C[lang];if(elState==="notset"||elState==="wait"&&!EL)return `<div class="box"><h4>${c.elCon}</h4><p class="mut">${c.elHow}</p><ol style="margin:0 0 8px;padding-left:20px;font-size:15px">${c.elSteps.map(x=>`<li>${x}</li>`).join("")}</ol><p class="mut">${c.elSafe}</p></div>`;
+ if(elState==="badtoken")return `<div class="box"><h4>${c.elCon}</h4><p>${c.elBad}</p></div>`;
+ if(elState==="err"&&!EL)return `<div class="box"><h4>${c.elCon}</h4><p>${c.elErr}</p></div>`;
+ const y=elDay(1);if(!y)return `<div class="box"><h4>${c.elT}</h4><p>${c.elNo}</p></div>`;
+ const mxv=Math.max(...y.hs.map(x=>x.v),.1);
+ return `<div class="box"><h4>${c.elT}</h4><p>${c.elY(fmt(y.tot,0),kr(y.cost),fmt(y.cheapPct,0))}</p><ul class="mon">${y.hs.map(x=>`<li><span>${hh(x.o.getUTCHours())}</span><span class="pb"><i style="width:${(x.v/mxv*100).toFixed(1)}%;background:var(--${x.k==="day"?"mid":"lo"})"></i></span><b>${fmt(x.v,1)} kWh</b></li>`).join("")}</ul>
+ ${EL.max.length===3?`<p style="margin-top:10px">${c.elTop}</p><ul class="hol">${EL.max.map(x=>{const o=osloOf(new Date(x.t));return `<li><span>${T[lang].days[o.getUTCDay()]} ${o.getUTCDate()}.${o.getUTCMonth()+1}. kl. ${hh(o.getUTCHours())}</span><span>${fmt(x.v,1)} kWh</span></li>`}).join("")}</ul>`:""}
+ <p class="mut" style="margin-top:8px">${c.elAt(new Date(EL.at).toLocaleString(lang==="no"?"nb-NO":"en-GB",{timeZone:"Europe/Oslo",hour:"2-digit",minute:"2-digit",day:"numeric",month:"numeric"}))}</p></div>`}
 /* ---- More tab ---- */
 const HOLN={no:{"01-01":"Nyttårsdag","05-01":"1. mai","05-17":"17. mai","12-25":"1. juledag","12-26":"2. juledag",[-3]:"Skjærtorsdag",[-2]:"Langfredag",0:"1. påskedag",1:"2. påskedag",39:"Kristi himmelfartsdag",49:"1. pinsedag",50:"2. pinsedag"},
  en:{"01-01":"New Year's Day","05-01":"May Day","05-17":"Constitution Day","12-25":"Christmas Day","12-26":"Boxing Day",[-3]:"Maundy Thursday",[-2]:"Good Friday",0:"Easter Sunday",1:"Easter Monday",39:"Ascension Day",49:"Whit Sunday",50:"Whit Monday"}};
@@ -451,7 +491,7 @@ function renderMore(){const c=C[lang],now=osloNow(),mKey=dk(now).slice(0,7),prev
  const est=calc(pm).month,bill=S.x.bm===pKey?S.bill.kwh:0;let billHtml="";
  if(bill>0){const diff=(bill-est)/est*100;billHtml=`<p>${c.bEst(kr(est),kr(bill),(diff>0?"+":"")+fmt(diff,0))}</p>${Math.abs(diff)>=5&&HF[pm]>0?`<button type="button" class="big2" data-act="fit">${c.bFit}</button>`:`<p><b>${c.bOk}</b></p>`}`}
  const zoom=store.get("sp_zoom","1");
- $("more").innerHTML=`<div class="box"><h4>${c.rT}</h4><p class="mut">${c.rP}</p>${numRow("rates","norg",c.rN)}${numRow("rates","day",c.rD)}${numRow("rates","night",c.rNi)}</div>
+ $("more").innerHTML=`${elMoreHtml()}<div class="box"><h4>${c.rT}</h4><p class="mut">${c.rP}</p>${numRow("rates","norg",c.rN)}${numRow("rates","day",c.rD)}${numRow("rates","night",c.rNi)}</div>
  <div class="box"><h4>${c.pkT}</h4><p class="mut">${c.pkP}</p>${numRow("peak","a",c.pk1)}${numRow("peak","b",c.pk2)}${numRow("peak","c",c.pk3)}${pkHtml}</div>
  <div class="box"><h4>${c.bT}</h4><p class="mut">${c.bP(MNL()[pm])}</p>${numRow("bill","kwh",c.bL(MNL()[pm]))}${billHtml}</div>
  <div class="box"><h4>${c.icsT}</h4><p class="mut">${c.icsP}</p><button type="button" class="big2" data-act="ics">${c.icsB}</button></div>
@@ -467,7 +507,7 @@ $("more").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  if(b.dataset.act==="fit"){const now=osloNow(),pm=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1)).getUTCMonth(),diff=S.bill.kwh-calc(pm).month;change("heat","kwh",S.heat.kwh+diff/(HF[pm]*DIM[pm]))}
  if(b.dataset.zoom){store.set("sp_zoom",b.dataset.zoom);applyZoom();renderMore()}});
 function applyZoom(){document.querySelector(".wrap").style.zoom=store.get("sp_zoom","1")}
-applyZoom();loadWx();setInterval(loadWx,36e5);
+applyZoom();loadWx();setInterval(loadWx,36e5);setInterval(loadElvia,36e5);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* PIN lock: a simple door, remembered on this phone once opened */
 let entry="";
@@ -476,11 +516,11 @@ const dots=()=>$("dots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle
 function relock(){pin="";store.set("sp_pin","");entry="";dots();$("lock").hidden=false}
 const shake=()=>{const d=$("dots");d.classList.remove("bad");void d.offsetWidth;d.classList.add("bad");setTimeout(()=>{entry="";dots()},350)};
 async function press(n){$("msg").textContent="";if(n==="x"){entry=entry.slice(0,-1);dots();return}if(entry.length>=4)return;entry+=n;dots();
- if(entry.length===4){$("msg").textContent="…";try{await rpc("get_settings",{p_pin:entry});pin=entry;store.set("sp_pin",pin);$("lock").hidden=true;$("msg").textContent="";pull()}
+ if(entry.length===4){$("msg").textContent="…";try{await rpc("get_settings",{p_pin:entry});pin=entry;store.set("sp_pin",pin);$("lock").hidden=true;$("msg").textContent="";pull();loadElvia()}
   catch(e){$("msg").textContent=e.code==="bad_pin"?T[lang].wrong:e.code==="locked"?T[lang].locked:T[lang].offline;shake()}}}
 pad.addEventListener("click",e=>{const b=e.target.closest("button");if(b)press(b.dataset.n)});
 document.addEventListener("keydown",e=>{if($("lock").hidden)return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("x")});
-if(pin){$("lock").hidden=true;pull()}
+if(pin){$("lock").hidden=true;pull();loadElvia()}
 $("lang").addEventListener("click",()=>{lang=lang==="no"?"en":"no";store.set("sp_lang",lang);render()});
 render();setView(view);
 setInterval(render,60000);
