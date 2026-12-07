@@ -620,7 +620,10 @@ $("more").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  if(b.dataset.zoom){store.set("sp_zoom",b.dataset.zoom);applyZoom();renderMore()}});
 function applyZoom(){document.querySelector(".wrap").style.zoom=store.get("sp_zoom","1")}
 applyZoom();loadWx();setInterval(loadWx,36e5);setInterval(loadElvia,36e5);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+const BUILD="b8";
+async function checkUpdate(){try{const t=await fetch("index.html?u="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=t.match(/const BUILD="([^"]+)"/);if(m&&m[1]!==BUILD){const g=await navigator.serviceWorker?.getRegistration?.();await g?.update?.();location.reload()}}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setInterval(checkUpdate,15*60e3);
 /* PIN lock: a simple door, remembered on this phone once opened */
 let entry="";
 const pad=$("pad");pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join("")+`<span></span><button type="button" data-n="0">0</button><button type="button" class="x" data-n="x">Slett</button>`;
