@@ -136,8 +136,8 @@ h3{font-size:22px;margin:22px 0 8px}
 /* Prices in øre/kWh incl. VAT. Update when rates change (Norgespris 2027 is proposed at 56.25). */
 const NORGESPRIS=50, NET_DAY=46.6, NET_NIGHT=31.4;
 const TIERS=[["0–2 kW",150],["2–5 kW",250],["5–10 kW",420],["10–15 kW",585]];
-const SUPA_URL="__SUPA_URL__",SUPA_KEY="__SUPA_KEY__";
-async function rpc(fn,body){const r=await fetch(SUPA_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+const SUPA_URL="https://lljpsrpdabrldjdsktwj.supabase.co",SUPA_KEY="sb_publishable_5cLwqYnZGfmsdWfCwzQWOQ_W-8_L-yd";
+async function rpc(fn,body){const r=await fetch(SUPA_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
  if(!r.ok){const e=new Error("http "+r.status);e.code="net";throw e}const j=await r.json();if(j&&j.error){const e=new Error(j.error);e.code=j.error;throw e}return j}
 const LOADS={dryer:3,car:20};
 const T={
