@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
-    const { pin } = await req.json().catch(() => ({ pin: "" }));
+    const { pin, days } = await req.json().catch(() => ({ pin: "", days: 3 }));
     // Sjekk koden mot databasen (samme sjekk som appen bruker, med feil-teller).
     const url = Deno.env.get("SUPABASE_URL")!;
     const key = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
@@ -37,7 +37,8 @@ Deno.serve(async (req) => {
     if (!tok) return json({ error: "no_token" });
     const h = { Authorization: `Bearer ${tok}` };
     const now = new Date();
-    const start = new Date(now.getTime() - 3 * 864e5);
+    const nd = Math.min(40, Math.max(1, Number(days) || 3));
+    const start = new Date(now.getTime() - nd * 864e5);
     const iso = (d: Date) => d.toISOString().slice(0, 19) + "Z";
     const get = (u: string) =>
       fetch(u, { headers: h }).then(async (r) => (r.ok ? await r.json() : { httpStatus: r.status, body: (await r.text()).slice(0, 300) }));

@@ -124,6 +124,18 @@ h3{font-size:22px;margin:22px 0 8px}
 .mon b{text-align:right;white-space:nowrap}
 .hol{list-style:none;padding:0;margin:0}.hol li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .hol li span:last-child{white-space:nowrap;color:var(--mute)}
+.hello{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center;border-radius:22px;padding:18px 18px 14px;background:var(--c);margin-bottom:14px}
+.hello h2{font-size:clamp(28px,8vw,38px);line-height:1.05;margin:0 0 6px}
+.hello p{margin:0;font-size:17px}
+.hello svg{width:120px;height:120px;display:block}
+@media(max-width:380px){.hello{grid-template-columns:minmax(0,1fr) 90px}.hello svg{width:90px;height:90px}}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:var(--card);border-radius:16px;padding:12px 14px;font-size:15px}
+.kp b{display:block;font-size:clamp(22px,6.5vw,28px);line-height:1.15;white-space:nowrap}
+.kp small{display:block;color:var(--mute)}
+.tipl{list-style:none;padding:0;margin:0}
+.tipl li{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.tipl li b{display:block;font-size:17px;margin-bottom:2px}
 #lock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;z-index:9}
 #lock[hidden]{display:none}
 #lock h2{margin:0;font-size:26px}
@@ -151,9 +163,9 @@ h3{font-size:22px;margin:22px 0 8px}
  <h1 id="ttl">Strømpris hjemme</h1>
  <div class="ctl"><span class="area">Norgespris · Elvia</span><button id="lang" type="button">English</button></div>
 </header>
-<div class="tabs" role="tablist"><button type="button" role="tab" id="tNow" aria-selected="true">Nå</button><button type="button" role="tab" id="tGraph" aria-selected="false">Graf</button><button type="button" role="tab" id="tSave" aria-selected="false">Sparing</button><button type="button" role="tab" id="tMore" aria-selected="false">Mer</button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tGraph" aria-selected="true">Oversikt</button><button type="button" role="tab" id="tNow" aria-selected="false">Nå</button><button type="button" role="tab" id="tSave" aria-selected="false">Sparing</button><button type="button" role="tab" id="tMore" aria-selected="false">Mer</button></div>
 <main id="app"></main>
-<section id="graph" hidden><h3 id="gt" style="margin-top:0">Pris neste 48 timer</h3><div class="fig"><svg id="chart" role="img" aria-label="Pris per time"></svg></div><div class="gkey" id="gkey"></div><div class="gsum" id="gsum"></div></section>
+<section id="graph" hidden><div id="sumTop"></div><h3 id="gt">Pris neste 48 timer</h3><div class="fig"><svg id="chart" role="img" aria-label="Pris per time"></svg></div><div class="gkey" id="gkey"></div><div class="gsum" id="gsum"></div><div id="sumBot"></div></section>
 <section id="save" hidden></section>
 <section id="more" hidden></section>
 <div class="note" id="note"></div>
@@ -178,7 +190,7 @@ const T={
   n1:()=>`Prisen er Norgespris (${ore(NORGESPRIS)} øre) pluss nettleie fra Elvia: ${ore(NET_DAY)} øre på hverdager 06–22, og ${ore(NET_NIGHT)} øre om natten, i helger og på helligdager. Alt inkludert mva. Prisene kan endres under «Mer».`,
   n2:"Norgespris gjelder de første 5 000 kWh hver måned. Over det betaler dere vanlig spotpris.",
   n3:"Satser fra Elvia (1. juli 2026) og regjeringen. De kan endres ved nyttår.",
-  tNow:"Nå",tGraph:"Graf",tSave:"Sparing",tMore:"Mer",sh:"Hva koster tørk og lading?",sp:"Sammenlign hva dere betaler hvis dere bruker strømmen på dyreste tid, på helt tilfeldig tid, eller på billigste tid.",qD:"Tørketrommel per uke",qC:"Lading per uke",qK:"Laderens effekt (kW)",runs:"ganger",worst:"Verst",avg:"Snitt",best:"Best",dW:"Alt på dagtid, og tørk og lading samtidig",dA:"Tilfeldig tid, av og til samtidig",dB:"Natt og helg, aldri samtidig",pd:"dag",pw:"uke",pm:"måned",py:"år",head:(a,b,c,d)=>`Med best timing sparer dere ca. ${a} kr i måneden (${c} kr i året) mot verst, og ${b} kr i måneden (${d} kr i året) mot snitt.`,inc:"Inkluderer strøm, nettleie og trinnet i nettleien (de 3 timene med høyest forbruk). Regnet med 3 kWh per tørk og 2 kW annet forbruk i huset.",gt:"Pris neste 48 timer",nowMark:"nå",cheapH:"Billige timer",dearH:"Dyrere timer",
+  tNow:"Nå",tGraph:"Oversikt",tSave:"Sparing",tMore:"Mer",sh:"Hva koster tørk og lading?",sp:"Sammenlign hva dere betaler hvis dere bruker strømmen på dyreste tid, på helt tilfeldig tid, eller på billigste tid.",qD:"Tørketrommel per uke",qC:"Lading per uke",qK:"Laderens effekt (kW)",runs:"ganger",worst:"Verst",avg:"Snitt",best:"Best",dW:"Alt på dagtid, og tørk og lading samtidig",dA:"Tilfeldig tid, av og til samtidig",dB:"Natt og helg, aldri samtidig",pd:"dag",pw:"uke",pm:"måned",py:"år",head:(a,b,c,d)=>`Med best timing sparer dere ca. ${a} kr i måneden (${c} kr i året) mot verst, og ${b} kr i måneden (${d} kr i året) mot snitt.`,inc:"Inkluderer strøm, nettleie og trinnet i nettleien (de 3 timene med høyest forbruk). Regnet med 3 kWh per tørk og 2 kW annet forbruk i huset.",gt:"Pris neste 48 timer",nowMark:"nå",cheapH:"Billige timer",dearH:"Dyrere timer",
   days:["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"],tom:"i morgen",today:"i dag"},
  en:{ttl:"Power price at home",lock:"Enter code",wrong:"Wrong code, try again",locked:"Too many tries. Wait an hour.",offline:"Can\u2019t connect. Check the network and try again.",del:"Delete",now:"Right now",lo:"Cheap",hi:"Dearer",ore:"øre/kWh",
   until:t=>`until ${t}`,goNow:"Good time to wash, dry and charge now.",waitTo:t=>`Cheaper from ${t}. Wait with the dryer and charging if you can.`,
@@ -189,7 +201,7 @@ const T={
   n1:()=>`Price is Norgespris (${ore(NORGESPRIS)} øre) plus Elvia's grid fee: ${ore(NET_DAY)} øre on weekdays 06–22, and ${ore(NET_NIGHT)} øre at night, weekends and public holidays. All incl. VAT. Rates can be changed under “More”.`,
   n2:"Norgespris covers the first 5,000 kWh each month. Above that you pay the normal spot price.",
   n3:"Rates from Elvia (1 July 2026) and the government. They may change at New Year.",
-  tNow:"Now",tGraph:"Graph",tSave:"Savings",tMore:"More",sh:"What do drying and charging cost?",sp:"Compare what you pay if you use power at the dearest time, at random times, or at the cheapest time.",qD:"Dryer runs per week",qC:"Car charging per week",qK:"Charger power (kW)",runs:"runs",worst:"Worst",avg:"Average",best:"Best",dW:"All in daytime, dryer and car at the same time",dA:"Random times, sometimes at once",dB:"Nights and weekends, never at once",pd:"day",pw:"week",pm:"month",py:"year",head:(a,b,c,d)=>`With the best timing you save about ${a} kr a month (${c} kr a year) vs worst, and ${b} kr a month (${d} kr a year) vs average.`,inc:"Includes power, grid fee and the grid fee step (your 3 highest-use hours). Assumes 3 kWh per dryer run and 2 kW other use in the house.",gt:"Price next 48 hours",nowMark:"now",cheapH:"Cheap hours",dearH:"Dearer hours",
+  tNow:"Now",tGraph:"Overview",tSave:"Savings",tMore:"More",sh:"What do drying and charging cost?",sp:"Compare what you pay if you use power at the dearest time, at random times, or at the cheapest time.",qD:"Dryer runs per week",qC:"Car charging per week",qK:"Charger power (kW)",runs:"runs",worst:"Worst",avg:"Average",best:"Best",dW:"All in daytime, dryer and car at the same time",dA:"Random times, sometimes at once",dB:"Nights and weekends, never at once",pd:"day",pw:"week",pm:"month",py:"year",head:(a,b,c,d)=>`With the best timing you save about ${a} kr a month (${c} kr a year) vs worst, and ${b} kr a month (${d} kr a year) vs average.`,inc:"Includes power, grid fee and the grid fee step (your 3 highest-use hours). Assumes 3 kWh per dryer run and 2 kW other use in the house.",gt:"Price next 48 hours",nowMark:"now",cheapH:"Cheap hours",dearH:"Dearer hours",
   days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],tom:"tomorrow",today:"today"}};
 const FIG={worst:'<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="34" ry="4" fill="#000" opacity=".12"/><path d="M40 112V70c0-10 8-18 20-18s20 8 20 18v42" fill="#8a8f80"/><path d="M40 104l5 8 5-8 5 8 5-8 5 8 5-8 5 8 5-8v8H40z" fill="#8a8f80"/><rect x="47" y="74" width="9" height="8" fill="#a89f84" transform="rotate(-12 51 78)"/><path d="M66 92l8 4M68 88l4 8" stroke="#5d6157" stroke-width="1.5"/><path d="M80 72l14 10" stroke="#8a8f80" stroke-width="8" stroke-linecap="round"/><path d="M40 72l-8 22" stroke="#8a8f80" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="34" r="15" fill="#e8b894"/><path d="M45 30a15 15 0 0 1 30 0c-4-7-26-7-30 0z" fill="#5a4636"/><circle cx="54" cy="34" r="1.8" fill="#222"/><circle cx="66" cy="34" r="1.8" fill="#222"/><path d="M54 44q6-5 12 0" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/><path d="M51 31l6 -3M69 31l-6 -3" stroke="#222" stroke-width="1.5"/><path d="M53 38q-1 4 0 6" stroke="#4aa3df" stroke-width="2" fill="none"/></svg>',avg:'<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="114" rx="34" ry="4" fill="#000" opacity=".12"/><path d="M40 112V70c0-10 8-18 20-18s20 8 20 18v42z" fill="#4f7fb5"/><path d="M54 52l6 8 6-8" fill="none" stroke="#fff" stroke-width="2"/><path d="M80 70l10-14" stroke="#4f7fb5" stroke-width="8" stroke-linecap="round"/><path d="M40 72l-6 22" stroke="#4f7fb5" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="34" r="15" fill="#e8b894"/><path d="M45 30a15 15 0 0 1 30 0c-4-7-26-7-30 0z" fill="#5a4636"/><circle cx="54" cy="34" r="1.8" fill="#222"/><circle cx="66" cy="34" r="1.8" fill="#222"/><path d="M54 42h12" stroke="#222" stroke-width="2" stroke-linecap="round"/></svg>',best:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M2 96c6-12 18-16 34-17l14-8c10-4 30-4 40 1l14 8c8 1 12 4 13 9v8H2z" fill="#f28c28"/><path d="M48 79l10-6c8-3 22-3 30 0l8 6z" fill="#2b3442" opacity=".8"/><path d="M110 82h8v-10h-14" fill="none" stroke="#2b3442" stroke-width="3"/><circle cx="24" cy="98" r="9" fill="#222"/><circle cx="24" cy="98" r="4" fill="#bbb"/><circle cx="96" cy="98" r="9" fill="#222"/><circle cx="96" cy="98" r="4" fill="#bbb"/><ellipse cx="60" cy="114" rx="34" ry="4" fill="#000" opacity=".15"/><path d="M40 112V70c0-10 8-18 20-18s20 8 20 18v42z" fill="#1f2530"/><path d="M53 53l7 30 7-30z" fill="#fff"/><path d="M55 56l5 4 5-4v6l-5-4-5 4z" fill="#b3202a"/><path d="M53 53l7 26-14-6zM67 53l-7 26 14-6z" fill="#2c3442"/><path d="M80 70l10-16" stroke="#1f2530" stroke-width="8" stroke-linecap="round"/><path d="M40 72l-6 22" stroke="#1f2530" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="34" r="15" fill="#e8b894"/><path d="M45 30a15 15 0 0 1 30 0c-4-7-26-7-30 0z" fill="#5a4636"/><circle cx="54" cy="34" r="1.8" fill="#222"/><circle cx="66" cy="34" r="1.8" fill="#222"/><path d="M53 41q7 7 14 0" fill="#fff" stroke="#222" stroke-width="2" stroke-linecap="round"/></svg>'};
 const ICON={tub:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 20h34v10a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8z" fill="var(--lo)" opacity=".25"/><path d="M5 20h34v10a8 8 0 0 1-8 8H13a8 8 0 0 1-8-8z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 15c-2-3 2-4 0-8M22 15c-2-3 2-4 0-8M30 15c-2-3 2-4 0-8" fill="none" stroke="var(--mid)" stroke-width="2.5" stroke-linecap="round"/></svg>',
@@ -230,10 +242,10 @@ function render(){
  <h3>${t.plan}</h3><ul class="plan">${plan}</ul>
  <div class="out"><b>${t.outT}</b><p>${t.outP}</p><a class="big" href="https://strombruddskart.elvia.no/" target="_blank" rel="noopener">${t.outB}</a>
  <div class="lk"><a href="https://www.elvia.no/drift-og-vedlikehold/strombrudd/jeg-har-strombrudd-hva-gjor-jeg/" target="_blank" rel="noopener">${t.outH}</a><a href="https://www.elvia.no/english/planned-power-outages/" target="_blank" rel="noopener">${t.outPl}</a></div></div>`;
-$("tNow").textContent=t.tNow;$("tGraph").textContent=t.tGraph;$("tSave").textContent=t.tSave;$("tMore").textContent=t.tMore;if(view==="graph")draw();if(view==="save")renderSave();if(view==="more")renderMore();
+$("tNow").textContent=t.tNow;$("tGraph").textContent=t.tGraph;$("tSave").textContent=t.tSave;$("tMore").textContent=t.tMore;if(view==="graph"){renderSum();draw()}if(view==="save")renderSave();if(view==="more")renderMore();
  $("note").innerHTML=`<p>${t.n1()}</p><p>${t.n2}</p><p>${t.n3}</p>`;
 }
-let view=store.get("sp_view","now");
+let view=store.get("sp_view","graph");
 const fmt=(v,d=0)=>Number(v).toLocaleString(lang==="no"?"nb-NO":"en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
 const kr=v=>fmt(Math.round(v));
 const tierOf=kw=>{const caps=[2,5,10,15,20],fees=[150,250,420,585,755];const i=caps.findIndex(c=>kw<c);return fees[i<0?4:i]};
@@ -264,6 +276,15 @@ const C={no:{
  bT:"Sjekk mot regningen",bP:m=>`Finn forbruket for ${m} i Elvia-appen eller på strømregningen, og sammenlign med kalkulatoren.`,bL:m=>`Forbruk i ${m} (kWh)`,bEst:(e,b,d)=>`Kalkulatoren regner ${e} kWh, regningen sier ${b} kWh (${d} %).`,bFit:"Juster oppvarmingen så kalkulatoren stemmer",bOk:"Kalkulatoren treffer godt.",
  icsT:"Påminnelse kl. 22",icsP:"Legger inn en påminnelse i kalenderen på hverdager kl. 22: «Nå er strømmen billig». På iPhone åpnes den i Kalender, på Samsung trykker dere på filen som lastes ned.",icsB:"Legg til påminnelse i kalenderen",icsS:"Nå er strømmen billig",icsD:"Start tørketrommel, lading og boblebad nå. Én stor ting om gangen.",
  hT:"Helligdager",hP:"På helligdager er nettleien billig hele døgnet, akkurat som i helgene.",zT:"Tekststørrelse",z1:"Normal",z2:"Stor",z3:"Ekstra stor",
+ gN:"God natt",gM:"God morgen",gD:"Hei",gE:"God kveld",nmT:"Navn",nmL:"Navnet som står i hilsenen på Oversikt",
+ sNo:"Her ser du hvordan strømmen og sparingen går. Kobler du til Elvia under «Mer», ser du ditt faktiske forbruk.",
+ sGood:p=>`Strålende! I går brukte du ${p} % av strømmen på billig tid.`,sOk:p=>`Ganske bra! I går var ${p} % av strømmen på billig tid. Litt mer om natten, så blir det enda bedre.`,sBad:p=>`I går var bare ${p} % av strømmen på billig tid. Prøv å flytte tørk, lading og boblebad til etter kl. 22.`,
+ kY:"I går",kM:"Denne måneden",kP:"Ligger an til",kPs:"denne måneden, inkl. fastledd",kT:"Topptimer (snitt)",kTs:"i fastledd",kE:"Anslått denne måneden",kEs:"best timing – vanlig bruk",kS:"Mulig sparing",kSs:"i måneden med best timing",
+ tipsH:"Slik sparer du mer",t1T:"Flytt mer til natt og helg",t1P:"Start tørketrommel, oppvask og lading etter kl. 22, eller i helgen. Bruk «Planlegg i kveld» på Nå-fanen.",
+ t2T:"Én stor ting om gangen",t2P:a=>`Månedens topptimer er i snitt ${a} kW. Ikke la bil, boblebad, tørketrommel og komfyr gå samtidig, så kan fastleddet gå ned et trinn neste måned.`,t2Pg:"Ikke la bil, boblebad, tørketrommel og komfyr gå samtidig. De 3 timene med høyest forbruk bestemmer fastleddet for hele måneden.",
+ t3T:"Boblebadet: ikke slå det av om vinteren",t3P:"Om vinteren må boblebadet stå på, ellers kan vannet fryse og rør og pumpe sprekke. Senk heller temperaturen et par grader når det ikke brukes, ha alltid lokket på, og la det varme om natten (22–06). Om sommeren kan det eventuelt slås av eller tømmes.",
+ t4T:"Varmepumpen jevnt og trutt",t4P:"La Daikin-en gå jevnt. Senk 1–2 grader på dagtid når ingen er hjemme, men ikke skru den av. Det koster mer å varme opp et kaldt hus igjen.",
+ t5T:"Koble til Elvia",t5P:"Under «Mer» kan du koble til Elvia. Da viser Oversikt hva du faktisk bruker og hva det koster.",
  elT:"Fra Elvia-måleren",elY:(k,p,c)=>`I går brukte dere ${k} kWh, ca. ${p} kr. ${c} % av det var på billig tid.`,elMax:(a,f)=>`Månedens 3 topptimer er i snitt ${a} kW, som gir ${f} kr i fastledd.`,
  elCon:"Koble til Elvia",elHow:"Da henter appen det faktiske forbruket time for time fra strømmåleren, og fyller inn nettleie-trinnet automatisk. Dette settes opp én gang:",
  elSteps:["Logg inn på Min side hos Elvia (elvia.no), velg hovedkontoen og fanen «Tilganger».","Under «Tilgang til data» trykker du «Opprett token for målerverdier i API», velger måleren, gir den et navn og trykker «Opprett». Kopier tokenet.","Lim tokenet inn i feltet under og trykk «Lagre». Da er det koblet til for begge telefonene."],
@@ -277,7 +298,7 @@ const C={no:{
    "Daikin-appen (Onecta) kan styre varmepumpen etter tid: sett den 1–2 grader høyere 04–06 og litt lavere på dagtid, så varmes huset mest på billig tid. Varmepumpen er mest effektiv når den går jevnt, så ikke skru den helt av. 20 % flyttbart er realistisk."],
   tub:["Boblebad","Et utendørs boblebad er en av de største strømbrukerne i huset om vinteren, ofte 3 000–5 000 kWh i året.",
    "Skriv inn forbruket en kald vinterdag. 8–15 kWh er vanlig når det er kuldegrader. Varmeelementet er som regel 3 kW (står på merkeskiltet eller i bruksanvisningen). Kalkulatoren regner lavere forbruk om sommeren.",
-   "Mange boblebad har «economy»- eller filtreringsprogram: still det til å varme kl. 22–06. Ha alltid lokket på, og senk temperaturen et par grader når det ikke skal brukes på noen dager. Ikke varm samtidig som bilen lader."],
+   "Mange boblebad har «economy»- eller filtreringsprogram: still det til å varme kl. 22–06. Ha alltid lokket på, og senk temperaturen et par grader når det ikke skal brukes på noen dager. Ikke slå det av om vinteren, da kan det fryse og sprekke. Ikke varm samtidig som bilen lader."],
   cook:["Matlaging (induksjon og 2 ovner)","AEG-induksjonstopp og to innebygde ovner. Kan ikke flyttes, men trekker mye strøm på én gang rundt middag.",
    "Typisk 2–4 kWh per dag. Induksjonstoppen kan trekke opptil 7 kW og ovnene 2–3,5 kW hver, men sjelden alt samtidig. 6–8 kW er et realistisk toppnivå.",
    "Start ikke bil, boblebad eller tørketrommel mens dere lager middag. Bruk den lille ovnen når det holder, den bruker mindre strøm."],
@@ -315,6 +336,15 @@ const C={no:{
  bT:"Check against the bill",bP:m=>`Find the use for ${m} in the Elvia app or on the bill, and compare with the calculator.`,bL:m=>`Use in ${m} (kWh)`,bEst:(e,b,d)=>`The calculator says ${e} kWh, the bill says ${b} kWh (${d}%).`,bFit:"Adjust heating so the calculator matches",bOk:"The calculator is close.",
  icsT:"Reminder at 22:00",icsP:"Adds a weekday 22:00 reminder to the phone calendar: “Power is cheap now”. On iPhone it opens in Calendar; on Samsung tap the downloaded file.",icsB:"Add reminder to calendar",icsS:"Power is cheap now",icsD:"Start the dryer, charging and hot tub now. One big thing at a time.",
  hT:"Public holidays",hP:"On public holidays the grid fee is cheap all day, just like weekends.",zT:"Text size",z1:"Normal",z2:"Large",z3:"Extra large",
+ gN:"Good night",gM:"Good morning",gD:"Hello",gE:"Good evening",nmT:"Name",nmL:"Name shown in the greeting on Overview",
+ sNo:"Here you see how power use and savings are going. Connect Elvia under “More” to see your actual use.",
+ sGood:p=>`Excellent! Yesterday ${p}% of your power was in cheap time.`,sOk:p=>`Pretty good! Yesterday ${p}% of your power was in cheap time. A bit more at night and it gets even better.`,sBad:p=>`Yesterday only ${p}% of your power was in cheap time. Try moving the dryer, charging and hot tub to after 22:00.`,
+ kY:"Yesterday",kM:"This month",kP:"Heading for",kPs:"this month, incl. fixed fee",kT:"Top hours (avg)",kTs:"fixed fee",kE:"Estimated this month",kEs:"best timing – normal use",kS:"Possible saving",kSs:"a month with best timing",
+ tipsH:"How to save more",t1T:"Move more to night and weekend",t1P:"Start the dryer, dishwasher and charging after 22:00, or at the weekend. Use “Plan tonight” on the Now tab.",
+ t2T:"One big thing at a time",t2P:a=>`This month's top hours average ${a} kW. Don't run the car, hot tub, dryer and hob at once, and the fixed fee can drop a step next month.`,t2Pg:"Don't run the car, hot tub, dryer and hob at once. The 3 highest-use hours set the fixed fee for the whole month.",
+ t3T:"Hot tub: don't switch it off in winter",t3P:"In winter the hot tub must stay on, or the water can freeze and burst pipes and the pump. Lower the temperature a couple of degrees when it's not in use, always keep the cover on, and let it heat at night (22–06). In summer it can be switched off or drained.",
+ t4T:"Keep the heat pump steady",t4P:"Let the Daikin run steadily. Lower 1–2 degrees in the daytime when nobody is home, but don't switch it off. Reheating a cold house costs more.",
+ t5T:"Connect Elvia",t5P:"Under “More” you can connect Elvia. Then Overview shows your actual use and what it costs.",
  elT:"From the Elvia meter",elY:(k,p,c)=>`Yesterday you used ${k} kWh, about ${p} kr. ${c}% of it was in cheap time.`,elMax:(a,f)=>`This month's 3 top hours average ${a} kW, giving ${f} kr in fixed fee.`,
  elCon:"Connect Elvia",elHow:"The app then fetches actual hourly use from the meter and fills in the grid step automatically. Set up once:",
  elSteps:["Log in to Elvia's Min side (elvia.no), pick the main account and the “Tilganger” tab.","Under “Tilgang til data”, choose “Opprett token for målerverdier i API”, pick the meter, name it and press “Opprett”. Copy the token.","Paste the token into the field below and press “Save”. That connects it for both phones."],
@@ -328,7 +358,7 @@ const C={no:{
    "The Daikin app (Onecta) can schedule the heat pump: 1–2 degrees higher 04–06 and a bit lower by day. Heat pumps work best running steadily, so don't switch it off. 20% movable is realistic."],
   tub:["Hot tub","An outdoor hot tub is one of the biggest users in winter, often 3,000–5,000 kWh a year.",
    "Enter use on a cold winter day; 8–15 kWh is common below zero. The heater is usually 3 kW (see the label). The calculator uses less in summer.",
-   "Use the economy or filter schedule so it heats 22–06. Always keep the cover on, and lower the temperature when it won't be used for a few days. Don't heat it while the car charges."],
+   "Use the economy or filter schedule so it heats 22–06. Always keep the cover on, and lower the temperature when it won't be used for a few days. Never switch it off in winter, it can freeze and burst. Don't heat it while the car charges."],
   cook:["Cooking (induction and 2 ovens)","AEG induction hob and two built-in ovens. Can't move, but draw a lot at once around dinner.",
    "Typically 2–4 kWh a day. The hob can draw up to 7 kW and each oven 2–3.5 kW, but rarely all at once. 6–8 kW is a realistic peak.",
    "Don't start the car, hot tub or dryer while making dinner. Use the small oven when it's enough."],
@@ -350,7 +380,7 @@ const C={no:{
   other:["Other in the house","Fridge, freezer, lights, TV, cooking. Can't move, but counts in the bill and the grid step.",
    "Typically 6–10 kWh a day for a couple.",
    "Nothing to set here. It's included so the total is right."]}}};
-const defaults=()=>Object.assign(Object.fromEntries(KEYS.map(k=>[k,Object.fromEntries(Object.entries(F[k]).map(([f,d])=>[f,d[0]]))])),{x:{car:"",dryer:"cond",pm:"",bm:""}});
+const defaults=()=>Object.assign(Object.fromEntries(KEYS.map(k=>[k,Object.fromEntries(Object.entries(F[k]).map(([f,d])=>[f,d[0]]))])),{x:{car:"",dryer:"cond",pm:"",bm:"",name:""}});
 function clean(o){const d=defaults();if(!o||typeof o!=="object")return d;if(o.x&&typeof o.x==="object")for(const f in d.x){if(typeof o.x[f]==="string"&&o.x[f].length<40)d.x[f]=o.x[f]}for(const k of KEYS)for(const f in F[k]){const v=Number(o[k]&&o[k][f]),[,mn,mx]=F[k][f];if(Number.isFinite(v))d[k][f]=Math.min(mx,Math.max(mn,v))}return d}
 let S=(()=>{try{return clean(JSON.parse(store.get("sp_calc","null")))}catch(e){return defaults()}})(),open=store.get("sp_open","");
 function applyRates(){NORGESPRIS=S.rates.norg;NET_DAY=S.rates.day;NET_NIGHT=S.rates.night}
@@ -429,7 +459,7 @@ function draw(){const t=T[lang],W=chart.clientWidth,H=chart.clientHeight;if(!W||
  const nc=hrs.filter(h=>h.lv==="lo").length;
  $("gsum").innerHTML=`<div style="background:var(--loBg)">${t.cheapH}<b>${nc} / ${N}</b></div><div style="background:var(--midBg)">${t.dearH}<b>${N-nc} / ${N}</b></div>`}
 const ro=new ResizeObserver(draw);ro.observe(chart);
-function setView(v){view=v;store.set("sp_view",v);for(const[id,tb,n]of[["app","tNow","now"],["graph","tGraph","graph"],["save","tSave","save"],["more","tMore","more"]]){$(id).hidden=v!==n;$(tb).setAttribute("aria-selected",v===n)}if(v==="graph")draw();if(v==="save")renderSave();if(v==="more")renderMore();if(v==="now")render()}
+function setView(v){view=v;store.set("sp_view",v);for(const[id,tb,n]of[["app","tNow","now"],["graph","tGraph","graph"],["save","tSave","save"],["more","tMore","more"]]){$(id).hidden=v!==n;$(tb).setAttribute("aria-selected",v===n)}if(v==="graph"){renderSum();draw()}if(v==="save")renderSave();if(v==="more")renderMore();if(v==="now")render()}
 $("tNow").addEventListener("click",()=>setView("now"));$("tGraph").addEventListener("click",()=>setView("graph"));$("tSave").addEventListener("click",()=>setView("save"));$("tMore").addEventListener("click",()=>setView("more"));
 /* ---- weather (MET Norway / Yr) ---- */
 let WX=null;const OSD=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Oslo"});
@@ -460,14 +490,14 @@ function parseEl(r){const seen={},hours=[];for(const x of walkPts(r.mv,[])){cons
  let max=[];const aggs=[];(function f(o){if(Array.isArray(o))o.forEach(f);else if(o&&typeof o==="object"){if(Array.isArray(o.maxHours))aggs.push(o);for(const k in o)f(o[k])}})(r.mh);
  const cur=aggs.find(a=>a.noOfMonthsBack===0)||aggs[0];if(cur)max=walkPts(cur.maxHours,[]).map(x=>({t:new Date(x.t).getTime(),v:x.v})).filter(x=>!isNaN(x.t)).sort((a,b)=>b.v-a.v).slice(0,3);
  return{hours,max,at:Date.now()}}
-async function loadElvia(){if(!pin)return;try{const r=await fetch(SUPA_URL+"/functions/v1/elvia",{method:"POST",headers:{apikey:SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({pin})});
+async function loadElvia(){if(!pin)return;try{const r=await fetch(SUPA_URL+"/functions/v1/elvia",{method:"POST",headers:{apikey:SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({pin,days:35})});
  if(!r.ok){elState=r.status===404?"notset":"err";return rerenderEl()}const j=await r.json();
  if(j.error){elState=j.error==="no_token"?"notset":j.error==="bad_pin"?"err":"err";return rerenderEl()}
  if(j.mv&&j.mv.httpStatus){elState=j.mv.httpStatus===401||j.mv.httpStatus===403?"badtoken":"err";return rerenderEl()}
  EL=parseEl(j);elState="ok";store.set("sp_el",JSON.stringify(EL));
  if(EL.max.length===3){const mKey=dk(osloNow()).slice(0,7),[a,b,c]=EL.max.map(x=>Math.round(x.v*10)/10);if(S.x.pm!==mKey||S.peak.a!==a||S.peak.b!==b||S.peak.c!==c){S.x.pm=mKey;S.peak={a,b,c};store.set("sp_calc",JSON.stringify(S));queueSave()}}
  rerenderEl()}catch(e){elState=EL?"ok":"err";rerenderEl()}}
-function rerenderEl(){if(view==="now")render();if(view==="more")renderMore()}
+function rerenderEl(){if(view==="graph")renderSum();if(view==="now")render();if(view==="more")renderMore()}
 function elDay(offset){if(!EL||!EL.hours.length)return null;const now=osloNow(),key=dk(new Date(now.getTime()-offset*864e5)),hs=EL.hours.map(x=>{const o=osloOf(new Date(x.t));return{o,v:x.v,k:kind(o)}}).filter(x=>dk(x.o)===key);
  if(!hs.length)return null;const tot=hs.reduce((a,x)=>a+x.v,0),cost=hs.reduce((a,x)=>a+x.v*price(x.k)/100,0),cheap=hs.filter(x=>x.k!=="day").reduce((a,x)=>a+x.v,0);return{hs,tot,cost,cheapPct:tot?cheap/tot*100:0,key}}
 function elNowHtml(){if(elState!=="ok")return"";const c=C[lang],y=elDay(1);if(!y)return"";
@@ -484,6 +514,28 @@ function elMoreHtml(){const c=C[lang];if(elState==="notset"||(elState==="wait"||
  ${EL.max.length===3?`<p style="margin-top:10px">${c.elTop}</p><ul class="hol">${EL.max.map(x=>{const o=osloOf(new Date(x.t));return `<li><span>${T[lang].days[o.getUTCDay()]} ${o.getUTCDate()}.${o.getUTCMonth()+1}. kl. ${hh(o.getUTCHours())}</span><span>${fmt(x.v,1)} kWh</span></li>`}).join("")}</ul>`:""}
  <details style="margin-top:8px"><summary class="mut" style="min-height:44px;display:flex;align-items:center;cursor:pointer">${c.elChange}</summary>${tokForm()}</details>
  <p class="mut" style="margin-top:8px">${c.elAt(new Date(EL.at).toLocaleString(lang==="no"?"nb-NO":"en-GB",{timeZone:"Europe/Oslo",hour:"2-digit",minute:"2-digit",day:"numeric",month:"numeric"}))}</p></div>`}
+/* ---- Overview tab ---- */
+const escA=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function renderSum(){const c=C[lang],t=T[lang],now=osloNow(),hr=now.getUTCHours(),nm=S.x.name?", "+escA(S.x.name):"";
+ const hi=hr<5?c.gN:hr<10?c.gM:hr<17?c.gD:c.gE;const y=elState==="ok"?elDay(1):null;
+ const mKey=dk(now).slice(0,7),mh=EL&&EL.hours?EL.hours.map(x=>{const o=osloOf(new Date(x.t));return{o,v:x.v,k:kind(o)}}).filter(x=>dk(x.o).slice(0,7)===mKey):[];
+ const mt=mh.reduce((a,x)=>a+x.v,0),mc=mh.reduce((a,x)=>a+x.v*price(x.k)/100,0),mDays=new Set(mh.map(x=>dk(x.o))).size,dim=DIM[now.getUTCMonth()]|0||30;
+ const mx=EL&&EL.max&&EL.max.length===3?avgOf(EL.max.map(x=>x.v)):0,tier=mx?tierOf(mx):0;
+ const r=calc(now.getUTCMonth());
+ let fig="avg",msg=c.sNo;
+ if(y){const p=y.cheapPct;fig=p>=60?"best":p>=35?"avg":"worst";msg=fig==="best"?c.sGood(fmt(p,0)):fig==="avg"?c.sOk(fmt(p,0)):c.sBad(fmt(p,0));if(mx>=10&&fig==="best")fig="avg"}
+ const bg=fig==="best"?"loBg":fig==="avg"?"midBg":"hiBg";
+ let kp="";
+ if(y){kp=`<div>${c.kY}<b>${fmt(y.tot,0)} kWh</b><small>≈ ${kr(y.cost)} kr</small></div>`+(mDays>=2?`<div>${c.kM}<b>${fmt(mt,0)} kWh</b><small>≈ ${kr(mc)} kr</small></div><div>${c.kP}<b>${kr(mc/mh.length*24*dim+tier)} kr</b><small>${c.kPs}</small></div>`:"")+(mx?`<div>${c.kT}<b>${fmt(mx,1)} kW</b><small>${kr(tier)} kr ${c.kTs}</small></div>`:"")}
+ else kp=`<div>${c.kE}<b>${kr(r.B.m)}–${kr(r.A.m)} kr</b><small>${c.kEs}</small></div><div>${c.kS}<b>${kr(r.A.m-r.B.m)} kr</b><small>${c.kSs}</small></div>`;
+ const tips=[];const lo=bl=>bl;
+ if(y&&y.cheapPct<60)tips.push([c.t1T,c.t1P]);
+ if(mx>=5)tips.push([c.t2T,c.t2P(fmt(mx,1))]);else tips.push([c.t2T,c.t2Pg]);
+ if(S.tub.kwh>0)tips.push([c.t3T,c.t3P]);
+ tips.push([c.t4T,c.t4P]);
+ if(!y)tips.push([c.t5T,c.t5P]);
+ $("sumTop").innerHTML=`<div class="hello" style="--c:var(--${bg})"><div><h2>${hi}${nm}!</h2><p>${msg}</p></div>${FIG[fig]}</div><div class="kp">${kp}</div>`;
+ $("sumBot").innerHTML=`<h3>${c.tipsH}</h3><ul class="tipl">${tips.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("")}</ul>`}
 /* ---- More tab ---- */
 const HOLN={no:{"01-01":"Nyttårsdag","05-01":"1. mai","05-17":"17. mai","12-25":"1. juledag","12-26":"2. juledag",[-3]:"Skjærtorsdag",[-2]:"Langfredag",0:"1. påskedag",1:"2. påskedag",39:"Kristi himmelfartsdag",49:"1. pinsedag",50:"2. pinsedag"},
  en:{"01-01":"New Year's Day","05-01":"May Day","05-17":"Constitution Day","12-25":"Christmas Day","12-26":"Boxing Day",[-3]:"Maundy Thursday",[-2]:"Good Friday",0:"Easter Sunday",1:"Easter Monday",39:"Ascension Day",49:"Whit Sunday",50:"Whit Monday"}};
@@ -499,14 +551,14 @@ function renderMore(){const c=C[lang],now=osloNow(),mKey=dk(now).slice(0,7),prev
  const est=calc(pm).month,bill=S.x.bm===pKey?S.bill.kwh:0;let billHtml="";
  if(bill>0){const diff=(bill-est)/est*100;billHtml=`<p>${c.bEst(kr(est),kr(bill),(diff>0?"+":"")+fmt(diff,0))}</p>${Math.abs(diff)>=5&&HF[pm]>0?`<button type="button" class="big2" data-act="fit">${c.bFit}</button>`:`<p><b>${c.bOk}</b></p>`}`}
  const zoom=store.get("sp_zoom","1");
- $("more").innerHTML=`${elMoreHtml()}<div class="box"><h4>${c.rT}</h4><p class="mut">${c.rP}</p>${numRow("rates","norg",c.rN)}${numRow("rates","day",c.rD)}${numRow("rates","night",c.rNi)}</div>
+ $("more").innerHTML=`<div class="box"><h4>${c.nmT}</h4><div class="num" style="grid-template-columns:minmax(0,1fr)"><label for="in-name">${c.nmL}</label><input id="in-name" type="text" autocomplete="off" data-x="name" style="text-align:left" value="${escA(S.x.name)}"></div></div>${elMoreHtml()}<div class="box"><h4>${c.rT}</h4><p class="mut">${c.rP}</p>${numRow("rates","norg",c.rN)}${numRow("rates","day",c.rD)}${numRow("rates","night",c.rNi)}</div>
  <div class="box"><h4>${c.pkT}</h4><p class="mut">${c.pkP}</p>${numRow("peak","a",c.pk1)}${numRow("peak","b",c.pk2)}${numRow("peak","c",c.pk3)}${pkHtml}</div>
  <div class="box"><h4>${c.bT}</h4><p class="mut">${c.bP(MNL()[pm])}</p>${numRow("bill","kwh",c.bL(MNL()[pm]))}${billHtml}</div>
  <div class="box"><h4>${c.icsT}</h4><p class="mut">${c.icsP}</p><button type="button" class="big2" data-act="ics">${c.icsB}</button></div>
  <div class="box"><h4>${c.hT}</h4><p class="mut">${c.hP}</p><ul class="hol">${holList().map(([d,n])=>`<li><span>${n}</span><span>${T[lang].days[d.getUTCDay()]} ${d.getUTCDate()}.${d.getUTCMonth()+1}.${d.getUTCFullYear()}</span></li>`).join("")}</ul></div>
  <div class="box"><h4>${c.zT}</h4><div class="seg">${[["1",c.z1],["1.15",c.z2],["1.3",c.z3]].map(([v,n])=>`<button type="button" data-zoom="${v}" aria-pressed="${zoom===v}">${n}</button>`).join("")}</div></div>`}
 const MNL=()=>lang==="no"?["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"]:["January","February","March","April","May","June","July","August","September","October","November","December"];
-$("more").addEventListener("change",e=>{const el=e.target;if(!el.dataset.in)return;const [k,f]=el.dataset.in.split("."),v=parseFloat(String(el.value).replace(",","."));
+$("more").addEventListener("change",e=>{const el=e.target;if(el.dataset.x==="name"){S.x.name=String(el.value).trim().slice(0,30);store.set("sp_calc",JSON.stringify(S));queueSave();return}if(!el.dataset.in)return;const [k,f]=el.dataset.in.split("."),v=parseFloat(String(el.value).replace(",","."));
  const now=osloNow();if(k==="peak"){const mKey=dk(now).slice(0,7);if(S.x.pm!==mKey){S.x.pm=mKey;S.peak={a:0,b:0,c:0}}}
  if(k==="bill"){S.x.bm=dk(new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-1,1))).slice(0,7)}
  change(k,f,Number.isFinite(v)?v:0)});
