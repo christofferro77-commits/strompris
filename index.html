@@ -195,8 +195,8 @@ const T={
  no:{ttl:"Strømpris hjemme",lock:"Skriv inn kode",wrong:"Feil kode, prøv igjen",locked:"For mange forsøk. Vent en time.",offline:"Får ikke kontakt. Sjekk nettet og prøv igjen.",del:"Slett",now:"Akkurat nå",lo:"Billig",hi:"Dyrere",ore:"øre/kWh",
   until:t=>`til ${t}`,goNow:"Godt tidspunkt å vaske, tørke og lade nå.",waitTo:t=>`Billigere fra ${t}. Vent med tørketrommel og lading hvis du kan.`,
   dryer:"Tørketrommel",car:"Lade bilen",start:"Start",now2:"Nå",save:k=>`sparer ca. ${k} kr per gang`,cheapNow:"Det er billig nå",
-  warnT:"Ikke kjør store ting samtidig",dinT:"Middagstid: vent med bil, boblebad og tørketrommel",dinP:"Induksjonstopp og to ovner kan trekke 6–8 kW. Starter dere bilen eller boblebadet samtidig, kan det gi et dyrere nettleie-trinn hele måneden. Start dem etter kl. 22.",tub:"Boblebad",tubT:"Varm boblebadet",
-  warnP:"Nettleien har et fast månedsbeløp som bestemmes av de 3 timene med høyest strømforbruk i måneden. Bil, boblebad, tørketrommel, komfyr og ovner trekker mest. Mye på én gang kan gi et dyrere trinn hele måneden, så ta én stor ting om gangen.",
+  warnT:"Ikke kjør store ting samtidig",dinT:"Middagstid: vent med bil og tørketrommel",dinP:"Induksjonstopp og to ovner kan trekke 6–8 kW. Starter dere bilen eller tørketrommelen samtidig, kan det gi et dyrere nettleie-trinn hele måneden. Start dem etter kl. 22.",tub:"Boblebad",tubT:"Varm boblebadet",
+  warnP:"Nettleien har et fast månedsbeløp som bestemmes av de 3 timene med høyest strømforbruk i måneden. Bil, tørketrommel, komfyr og ovner trekker mest. Mye på én gang kan gi et dyrere trinn hele måneden, så ta én stor ting om gangen.",
   plan:"Neste døgn",outT:"Strømbrudd i nærområdet",outP:"Åpne Elvias strømbruddskart og søk på adressen. Der ser dere pågående og planlagte brudd, og når strømmen ventes tilbake.",outB:"Se strømbrudd på Elvias kart",outH:"Jeg har strømbrudd – hva gjør jeg?",outPl:"Planlagte strømbrudd",night:"Natt",day:"Dag",wkend:"Helg",holiday:"Helligdag",
   n1:()=>`Prisen er Norgespris (${ore(NORGESPRIS)} øre) pluss nettleie fra Elvia: ${ore(NET_DAY)} øre på hverdager 06–22, og ${ore(NET_NIGHT)} øre om natten, i helger og på helligdager. Alt inkludert mva. Prisene kan endres under «Mer».`,
   n2:"Norgespris gjelder de første 5 000 kWh hver måned. Over det betaler dere vanlig spotpris.",
@@ -206,8 +206,8 @@ const T={
  en:{ttl:"Power price at home",lock:"Enter code",wrong:"Wrong code, try again",locked:"Too many tries. Wait an hour.",offline:"Can\u2019t connect. Check the network and try again.",del:"Delete",now:"Right now",lo:"Cheaper",hi:"More expensive",ore:"øre/kWh",
   until:t=>`until ${t}`,goNow:"Good time to wash, dry and charge now.",waitTo:t=>`Cheaper from ${t}. Wait with the dryer and charging if you can.`,
   dryer:"Tumble dryer",car:"Charge the car",start:"Start",now2:"Now",save:k=>`saves about ${k} kr each time`,cheapNow:"It's cheap right now",
-  warnT:"Don't run big things at the same time",dinT:"Dinner time: wait with the car, hot tub and dryer",dinP:"The induction hob and two ovens can draw 6–8 kW. Starting the car or hot tub at the same time can push the grid fee up a step for the whole month. Start them after 22:00.",tub:"Hot tub",tubT:"Heat the hot tub",
-  warnP:"The grid fee has a monthly amount set by your 3 highest-use hours of the month. The car, hot tub, dryer, hob and ovens draw the most. Too much at once can put you in a higher step for the whole month, so do one big thing at a time.",
+  warnT:"Don't run big things at the same time",dinT:"Dinner time: wait with the car and dryer",dinP:"The induction hob and two ovens can draw 6–8 kW. Starting the car or dryer at the same time can push the grid fee up a step for the whole month. Start them after 22:00.",tub:"Hot tub",tubT:"Heat the hot tub",
+  warnP:"The grid fee has a monthly amount set by your 3 highest-use hours of the month. The car, dryer, hob and ovens draw the most. Too much at once can put you in a higher step for the whole month, so do one big thing at a time.",
   plan:"Next 24 hours",outT:"Power outages nearby",outP:"Open Elvia\u2019s outage map and search for the address. It shows current and planned outages and when power is expected back.",outB:"See outages on Elvia\u2019s map",outH:"I have a power cut – what do I do?",outPl:"Planned outages",night:"Night",day:"Day",wkend:"Weekend",holiday:"Holiday",
   n1:()=>`Price is Norgespris (${ore(NORGESPRIS)} øre) plus Elvia's grid fee: ${ore(NET_DAY)} øre on weekdays 06–22, and ${ore(NET_NIGHT)} øre at night, weekends and public holidays. All incl. VAT. Rates can be changed under “More”.`,
   n2:"Norgespris covers the first 5,000 kWh each month. Above that you pay the normal spot price.",
@@ -247,7 +247,7 @@ function render(){
   <div class="big">${lv==="lo"?t.lo:t.hi}</div><div class="pr">${price(k).toFixed(0)} ${t.ore} <span style="font-weight:400;font-size:17px">${endT?t.until(endT):""}</span></div>
   <div class="hint">${lv==="lo"?t.goNow:t.waitTo(whenTxt(nextCheap))}</div></section>
  ${elNowHtml()}${wxHtml()}
- <div class="tips">${tip("dryer")}${tip("car")}${S.tub.kwh>0?tip("tub"):""}</div>
+ <div class="tips">${tip("dryer")}${tip("car")}</div>
  ${planHtml()}
  <div class="warn${dinner?" dinner":""}"><b>${dinner?t.dinT:t.warnT}</b><p>${dinner?t.dinP:t.warnP}</p><div class="tiers">${TIERS.map(([a,b])=>`<span>${a}: ${b} kr</span>`).join("")}</div></div>
  <h3>${t.plan}</h3><ul class="plan">${plan}</ul>
@@ -266,7 +266,8 @@ const F={heat:{kwh:[40,0,150,5,0],shift:[20,0,60,10,0]},water:{kwh:[7,0,30,1,0],
  car:{km:[300,0,2000,50,0],per:[2,1,4,.1,1],kw:[7.4,3.7,11,0,1]},dryer:{n:[4,0,21,1,0],kwh:[3.5,.5,6,.1,1]},
  wash:{n:[4,0,21,1,0],kwh:[1,.3,3,.1,1]},dish:{n:[5,0,21,1,0],kwh:[1,.3,3,.1,1]},cook:{kwh:[3,0,15,.5,1],kw:[7,1,15,1,0]},other:{kwh:[6,0,40,1,0]},
  rates:{norg:[50,0,300,.25,2],day:[46.6,0,300,.1,1],night:[31.4,0,300,.1,1]},peak:{a:[0,0,50,.1,1],b:[0,0,50,.1,1],c:[0,0,50,.1,1]},bill:{kwh:[0,0,20000,1,0]}};
-const ORDER=["heat","water","tub","car","dryer","wash","dish","cook","other"],KEYS=ORDER.concat(["rates","peak","bill"]);
+const TUB={kwh:0,kw:3,shift:0};
+const ORDER=["heat","water","car","dryer","wash","dish","cook","other"],KEYS=ORDER.concat(["rates","peak","bill"]);
 const HF=[1,.95,.8,.55,.3,.12,.08,.1,.3,.55,.8,.95],TF=[1,1,.9,.75,.6,.5,.45,.5,.6,.75,.9,1],DIM=[31,28.25,31,30,31,30,31,31,30,31,30,31];
 const avgOf=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const CARS=[["tesla_y","Tesla Model Y",1.7],["tesla_3","Tesla Model 3",1.5],["id4","VW ID.4 / Skoda Enyaq",1.9],["ioniq5","Hyundai Ioniq 5 / Kia EV6",1.9],["leaf","Nissan Leaf",1.7],["xc40","Volvo EX40 / XC40",2.1],["q4","Audi Q4 e-tron",2.0],["ps2","Polestar 2",1.9],["mg4","MG4",1.7],["ix3","BMW iX3",1.9],["eup","VW e-Up / små bybiler",1.4]];
@@ -276,7 +277,7 @@ const C={no:{
  worst:"Verst",avg:"Snitt",best:"Best",dW:"Alt som kan flyttes skjer på dagtid, og store ting går samtidig",dA:"Tilfeldig tid, av og til samtidig",dB:"Alt som kan flyttes skjer natt og helg, én stor ting om gangen",
  pd:"dag",pw:"uke",pm:"måned",py:"år",
  head:(a,b,c,d)=>`Med best timing sparer dere ca. ${a} kr i måneden (${c} kr i året) mot verst, og ${b} kr i måneden (${d} kr i året) mot snitt.`,
- mh:"Strømkostnad per måned (best timing)",mp:"Vinter koster mye mer enn sommer, mest på grunn av oppvarming og boblebad.",per:"Hva sparer mest, per år",tier:"Ikke kjøre ting samtidig (nettleie-trinn)",save:"sparer",use:"Forbruk",guide:"Slik stiller dere inn",
+ mh:"Strømkostnad per måned (best timing)",mp:"Vinter koster mye mer enn sommer, mest på grunn av oppvarming.",per:"Hva sparer mest, per år",tier:"Ikke kjøre ting samtidig (nettleie-trinn)",save:"sparer",use:"Forbruk",guide:"Slik stiller dere inn",
  cap:k=>`Obs: ca. ${k} kWh i måneden. Norgespris gjelder bare de første 5 000 kWh, resten koster spotpris.`,
  inc:"Med i regnestykket: Norgespris, Elvias nettleie (dag og natt/helg, se «Mer») og trinnet i nettleien, som bestemmes av de 3 timene med høyest forbruk i måneden. Fastbeløpet i nettleien er regnet ut fra hvor mye som går samtidig.",
  wxk:k=>`ca. ${k} kWh til oppvarming`,wxs:k=>`≈ ${k} kr`,wxSrc:"Værdata fra MET Norway (Yr). Oppvarming anslått ut fra temperaturen og januar-tallet i kalkulatoren.",
@@ -285,15 +286,15 @@ const C={no:{
  pkT:"Nettleie-trinn denne måneden",pkP:"Åpne Elvia-appen eller Min side og finn de 3 timene med høyest forbruk denne måneden (fra 3 forskjellige dager). Skriv inn kWh for hver.",pk1:"Høyeste time (kWh)",pk2:"Nest høyeste (kWh)",pk3:"Tredje høyeste (kWh)",
  pkNow:(a,f)=>`Snitt ${a} kW. Dere ligger an til ${f} kr i fastledd denne måneden.`,pkDown:(c,s)=>`Klarer dere å holde snittet under ${c} kW, sparer dere ${s} kr denne måneden. Ta én stor ting om gangen resten av måneden.`,
  bT:"Sjekk mot regningen",bP:m=>`Finn forbruket for ${m} i Elvia-appen eller på strømregningen, og sammenlign med kalkulatoren.`,bL:m=>`Forbruk i ${m} (kWh)`,bEst:(e,b,d)=>`Kalkulatoren regner ${e} kWh, regningen sier ${b} kWh (${d} %).`,bFit:"Juster oppvarmingen så kalkulatoren stemmer",bOk:"Kalkulatoren treffer godt.",
- icsT:"Påminnelse kl. 22",icsP:"Legger inn en påminnelse i kalenderen på hverdager kl. 22: «Nå er strømmen billig». På iPhone åpnes den i Kalender, på Samsung trykker dere på filen som lastes ned.",icsB:"Legg til påminnelse i kalenderen",icsS:"Nå er strømmen billig",icsD:"Start tørketrommel, lading og boblebad nå. Én stor ting om gangen.",
+ icsT:"Påminnelse kl. 22",icsP:"Legger inn en påminnelse i kalenderen på hverdager kl. 22: «Nå er strømmen billig». På iPhone åpnes den i Kalender, på Samsung trykker dere på filen som lastes ned.",icsB:"Legg til påminnelse i kalenderen",icsS:"Nå er strømmen billig",icsD:"Start tørketrommel og lading nå. Én stor ting om gangen.",
  hT:"Helligdager",hP:"På helligdager er nettleien billig hele døgnet, akkurat som i helgene.",zT:"Tekststørrelse",z1:"Normal",z2:"Stor",z3:"Ekstra stor",
  ucT:"Strømforbruk per dag",ucTap:"Trykk på en dag for detaljer.",ucG:"Mest på billig tid",ucR:"Mest på dyr tid",ucTop:"Månedens topptimer",ucL:"Nettleie-trinn (5 og 10 kW)",ucS:"Eksempel. Grafen viser ekte tall fra Elvia når den er koblet til under «Mer».",ucInfo:(d,k,p,h,v,c)=>`${d}: ${k} kWh, ca. ${p} kr. Høyest kl. ${h} (${v} kWh). ${c} % på billig tid.`,
  gN:"God natt",gM:"God morgen",gD:"Hei",gE:"God kveld",nmT:"Navn",nmL:"Navnet som står i hilsenen på Oversikt",
  sNo:"Her ser du hvordan strømmen og sparingen går. Kobler du til Elvia under «Mer», ser du ditt faktiske forbruk.",
- sGood:p=>`Strålende! I går brukte du ${p} % av strømmen på billig tid.`,sOk:p=>`Ganske bra! I går var ${p} % av strømmen på billig tid. Litt mer om natten, så blir det enda bedre.`,sBad:p=>`I går var bare ${p} % av strømmen på billig tid. Prøv å flytte tørk, lading og boblebad til etter kl. 22.`,
+ sGood:p=>`Strålende! I går brukte du ${p} % av strømmen på billig tid.`,sOk:p=>`Ganske bra! I går var ${p} % av strømmen på billig tid. Litt mer om natten, så blir det enda bedre.`,sBad:p=>`I går var bare ${p} % av strømmen på billig tid. Prøv å flytte tørk og lading til etter kl. 22.`,
  kY:"I går",kM:"Denne måneden",kP:"Ligger an til",kPs:"denne måneden, inkl. fastledd",kT:"Topptimer (snitt)",kTs:"i fastledd",kE:"Anslått denne måneden",kEs:"best timing – vanlig bruk",kS:"Mulig sparing",kSs:"i måneden med best timing",
  tipsH:"Slik sparer du mer",t1T:"Flytt mer til natt og helg",t1P:"Start tørketrommel, oppvask og lading etter kl. 22, eller i helgen. Bruk «Planlegg i kveld» på Nå-fanen.",
- t2T:"Én stor ting om gangen",t2P:a=>`Månedens topptimer er i snitt ${a} kW. Ikke la bil, boblebad, tørketrommel og komfyr gå samtidig, så kan fastleddet gå ned et trinn neste måned.`,t2Pg:"Ikke la bil, boblebad, tørketrommel og komfyr gå samtidig. De 3 timene med høyest forbruk bestemmer fastleddet for hele måneden.",
+ t2T:"Én stor ting om gangen",t2P:a=>`Månedens topptimer er i snitt ${a} kW. Ikke la bil, tørketrommel og komfyr gå samtidig, så kan fastleddet gå ned et trinn neste måned.`,t2Pg:"Ikke la bil, tørketrommel og komfyr gå samtidig. De 3 timene med høyest forbruk bestemmer fastleddet for hele måneden.",
  t3T:"Boblebadet: ikke slå det av om vinteren",t3P:"Om vinteren må boblebadet stå på, ellers kan vannet fryse og rør og pumpe sprekke. Senk heller temperaturen et par grader når det ikke brukes, ha alltid lokket på, og la det varme om natten (22–06). Om sommeren kan det eventuelt slås av eller tømmes.",
  t4T:"Varmepumpen jevnt og trutt",t4P:"La Daikin-en gå jevnt. Senk 1–2 grader på dagtid når ingen er hjemme, men ikke skru den av. Det koster mer å varme opp et kaldt hus igjen.",
  t5T:"Koble til Elvia",t5P:"Under «Mer» kan du koble til Elvia. Da viser Oversikt hva du faktisk bruker og hva det koster.",
@@ -313,7 +314,7 @@ const C={no:{
    "Mange boblebad har «economy»- eller filtreringsprogram: still det til å varme kl. 22–06. Ha alltid lokket på, og senk temperaturen et par grader når det ikke skal brukes på noen dager. Ikke slå det av om vinteren, da kan det fryse og sprekke. Ikke varm samtidig som bilen lader."],
   cook:["Matlaging (induksjon og 2 ovner)","AEG-induksjonstopp og to innebygde ovner. Kan ikke flyttes, men trekker mye strøm på én gang rundt middag.",
    "Typisk 2–4 kWh per dag. Induksjonstoppen kan trekke opptil 7 kW og ovnene 2–3,5 kW hver, men sjelden alt samtidig. 6–8 kW er et realistisk toppnivå.",
-   "Start ikke bil, boblebad eller tørketrommel mens dere lager middag. Bruk den lille ovnen når det holder, den bruker mindre strøm."],
+   "Start ikke bil eller tørketrommel mens dere lager middag. Bruk den lille ovnen når det holder, den bruker mindre strøm."],
   water:["Varmtvannsbereder (OSO)","Varmer vann til dusj og vask. Typisk 15–20 % av strømmen.",
    "Et par bruker ofte 5–8 kWh per dag. Effekten og literne står på merkeskiltet på OSO-berederen (ofte bak et lokk nederst): 200 liter er vanligst, med 2 eller 3 kW.",
    "Sett en timer eller smartbryter på berederen så den bare varmer 22–06. En 200-liters bereder holder vanligvis varmt vann hele dagen. Da kan 100 % flyttes."],
@@ -322,7 +323,7 @@ const C={no:{
    "Still inn bilen eller laderappen til å starte lading kl. 22:00 på hverdager. I helgene er det billig hele døgnet. Tips: senk ladeeffekten til 3,7 kW om natten, så holder dere dere i et lavere nettleie-trinn."],
   dryer:["Tørketrommel (AEG Lavatherm)","En av de største strømtyvene blant hvitevarene.",
    "Velg typen under. Står det «heat pump» eller «varmepumpe» på typeskiltet innenfor døren (modellnummer som slutter på H), er det varmepumpe. Ellers er det kondens, ca. 3,5 kWh per tur.",
-   "AEG-en har knappen «Delay Start»: trykk den til displayet viser timer til kl. 22, og start. Ikke kjør samtidig som bilen lader eller boblebadet varmer."],
+   "AEG-en har knappen «Delay Start»: trykk den til displayet viser timer til kl. 22, og start. Ikke kjør samtidig som bilen lader."],
   wash:["Vaskemaskin (AEG 7000)","Mest strøm går til å varme vannet.",
    "Ca. 1 kWh på 60 grader, 0,5 kWh på 40 grader.",
    "Bruk knappen «Finish In»: trykk til displayet viser at vasken blir ferdig etter kl. 00 (f.eks. om natten eller til dere står opp), så går den på billig tid. Med «Remote Start» og My AEG-appen kan dere også starte den fra telefonen kl. 22. Unngå «Time Save» når det ikke haster, det bruker mer strøm. 40 grader holder til det meste."],
@@ -337,7 +338,7 @@ const C={no:{
  worst:"Worst",avg:"Average",best:"Best",dW:"Everything that can move runs in daytime, big things at once",dA:"Random times, sometimes at once",dB:"Everything that can move runs nights and weekends, one big thing at a time",
  pd:"day",pw:"week",pm:"month",py:"year",
  head:(a,b,c,d)=>`With the best timing you save about ${a} kr a month (${c} kr a year) vs worst, and ${b} kr a month (${d} kr a year) vs average.`,
- mh:"Power cost per month (best timing)",mp:"Winter costs far more than summer, mostly heating and the hot tub.",per:"What saves most, per year",tier:"Not running things at once (grid step)",save:"saves",use:"Use",guide:"How to set it up",
+ mh:"Power cost per month (best timing)",mp:"Winter costs far more than summer, mostly because of heating.",per:"What saves most, per year",tier:"Not running things at once (grid step)",save:"saves",use:"Use",guide:"How to set it up",
  cap:k=>`Note: about ${k} kWh a month. Norgespris only covers the first 5,000 kWh; the rest costs spot price.`,
  inc:"Included: Norgespris, Elvia's grid fee (day and night/weekend, see “More”) and the grid fee step, set by your 3 highest-use hours of the month. The step is worked out from how much runs at once.",
  wxk:k=>`about ${k} kWh for heating`,wxs:k=>`≈ ${k} kr`,wxSrc:"Weather from MET Norway (Yr). Heating estimated from the temperature and the January figure in the calculator.",
@@ -346,15 +347,15 @@ const C={no:{
  pkT:"Grid fee step this month",pkP:"Open the Elvia app or Min side and find the 3 highest-use hours this month (on 3 different days). Enter the kWh for each.",pk1:"Highest hour (kWh)",pk2:"Second highest (kWh)",pk3:"Third highest (kWh)",
  pkNow:(a,f)=>`Average ${a} kW. You're heading for ${f} kr in fixed fee this month.`,pkDown:(c,s)=>`Keep the average under ${c} kW and you save ${s} kr this month. Do one big thing at a time for the rest of the month.`,
  bT:"Check against the bill",bP:m=>`Find the use for ${m} in the Elvia app or on the bill, and compare with the calculator.`,bL:m=>`Use in ${m} (kWh)`,bEst:(e,b,d)=>`The calculator says ${e} kWh, the bill says ${b} kWh (${d}%).`,bFit:"Adjust heating so the calculator matches",bOk:"The calculator is close.",
- icsT:"Reminder at 22:00",icsP:"Adds a weekday 22:00 reminder to the phone calendar: “Power is cheap now”. On iPhone it opens in Calendar; on Samsung tap the downloaded file.",icsB:"Add reminder to calendar",icsS:"Power is cheap now",icsD:"Start the dryer, charging and hot tub now. One big thing at a time.",
+ icsT:"Reminder at 22:00",icsP:"Adds a weekday 22:00 reminder to the phone calendar: “Power is cheap now”. On iPhone it opens in Calendar; on Samsung tap the downloaded file.",icsB:"Add reminder to calendar",icsS:"Power is cheap now",icsD:"Start the dryer and charging now. One big thing at a time.",
  hT:"Public holidays",hP:"On public holidays the grid fee is cheap all day, just like weekends.",zT:"Text size",z1:"Normal",z2:"Large",z3:"Extra large",
  ucT:"Power use per day",ucTap:"Tap a day for details.",ucG:"Mostly cheap time",ucR:"Mostly expensive time",ucTop:"Month's top hours",ucL:"Grid step lines (5 and 10 kW)",ucS:"Example. The chart shows real Elvia numbers once connected under “More”.",ucInfo:(d,k,p,h,v,c)=>`${d}: ${k} kWh, about ${p} kr. Peak at ${h} (${v} kWh). ${c}% in cheap time.`,
  gN:"Good night",gM:"Good morning",gD:"Hello",gE:"Good evening",nmT:"Name",nmL:"Name shown in the greeting on Overview",
  sNo:"Here you see how power use and savings are going. Connect Elvia under “More” to see your actual use.",
- sGood:p=>`Excellent! Yesterday ${p}% of your power was in cheap time.`,sOk:p=>`Pretty good! Yesterday ${p}% of your power was in cheap time. A bit more at night and it gets even better.`,sBad:p=>`Yesterday only ${p}% of your power was in cheap time. Try moving the dryer, charging and hot tub to after 22:00.`,
+ sGood:p=>`Excellent! Yesterday ${p}% of your power was in cheap time.`,sOk:p=>`Pretty good! Yesterday ${p}% of your power was in cheap time. A bit more at night and it gets even better.`,sBad:p=>`Yesterday only ${p}% of your power was in cheap time. Try moving the dryer and charging to after 22:00.`,
  kY:"Yesterday",kM:"This month",kP:"Heading for",kPs:"this month, incl. fixed fee",kT:"Top hours (avg)",kTs:"fixed fee",kE:"Estimated this month",kEs:"best timing – normal use",kS:"Possible saving",kSs:"a month with best timing",
  tipsH:"How to save more",t1T:"Move more to night and weekend",t1P:"Start the dryer, dishwasher and charging after 22:00, or at the weekend. Use “Plan tonight” on the Now tab.",
- t2T:"One big thing at a time",t2P:a=>`This month's top hours average ${a} kW. Don't run the car, hot tub, dryer and hob at once, and the fixed fee can drop a step next month.`,t2Pg:"Don't run the car, hot tub, dryer and hob at once. The 3 highest-use hours set the fixed fee for the whole month.",
+ t2T:"One big thing at a time",t2P:a=>`This month's top hours average ${a} kW. Don't run the car, dryer and hob at once, and the fixed fee can drop a step next month.`,t2Pg:"Don't run the car, dryer and hob at once. The 3 highest-use hours set the fixed fee for the whole month.",
  t3T:"Hot tub: don't switch it off in winter",t3P:"In winter the hot tub must stay on, or the water can freeze and burst pipes and the pump. Lower the temperature a couple of degrees when it's not in use, always keep the cover on, and let it heat at night (22–06). In summer it can be switched off or drained.",
  t4T:"Keep the heat pump steady",t4P:"Let the Daikin run steadily. Lower 1–2 degrees in the daytime when nobody is home, but don't switch it off. Reheating a cold house costs more.",
  t5T:"Connect Elvia",t5P:"Under “More” you can connect Elvia. Then Overview shows your actual use and what it costs.",
@@ -374,7 +375,7 @@ const C={no:{
    "Use the economy or filter schedule so it heats 22–06. Always keep the cover on, and lower the temperature when it won't be used for a few days. Never switch it off in winter, it can freeze and burst. Don't heat it while the car charges."],
   cook:["Cooking (induction and 2 ovens)","AEG induction hob and two built-in ovens. Can't move, but draw a lot at once around dinner.",
    "Typically 2–4 kWh a day. The hob can draw up to 7 kW and each oven 2–3.5 kW, but rarely all at once. 6–8 kW is a realistic peak.",
-   "Don't start the car, hot tub or dryer while making dinner. Use the small oven when it's enough."],
+   "Don't start the car or dryer while making dinner. Use the small oven when it's enough."],
   water:["Water heater","Heats water for showers and washing. Typically 15–20% of power.",
    "A couple often uses 5–8 kWh a day. Power is on the tank's label, usually 2 kW.",
    "Put a timer or smart switch on the tank so it only heats 22–06. A 200-litre tank usually lasts the day. Then 100% can move."],
@@ -400,14 +401,14 @@ function applyRates(){NORGESPRIS=S.rates.norg;NET_DAY=S.rates.day;NET_NIGHT=S.ra
 applyRates();
 let syncState="wait",pin=store.get("sp_pin",""),lastAt="",writing=false,dirty=false,timer=null;
 function calc(m){const dayP=NORGESPRIS+NET_DAY,nightP=NORGESPRIS+NET_NIGHT,avgP=(80*dayP+88*nightP)/168;
- const hf=m==null?avgOf(HF):HF[m],tf=m==null?avgOf(TF):TF[m],heatD=S.heat.kwh*hf,tubD=S.tub.kwh*tf;
+ const hf=m==null?avgOf(HF):HF[m],tf=m==null?avgOf(TF):TF[m],heatD=S.heat.kwh*hf,tubD=0;
  const w={heat:heatD*7,water:S.water.kwh*7,tub:tubD*7,car:S.car.km/10*S.car.per,dryer:S.dryer.n*S.dryer.kwh,wash:S.wash.n*S.wash.kwh,dish:S.dish.n*S.dish.kwh,cook:S.cook.kwh*7,other:S.other.kwh*7};
- const sh={heat:S.heat.shift/100,water:S.water.shift/100,tub:S.tub.shift/100,car:1,dryer:1,wash:1,dish:1,cook:0,other:0};
+ const sh={heat:S.heat.shift/100,water:S.water.shift/100,tub:TUB.shift/100,car:1,dryer:1,wash:1,dish:1,cook:0,other:0};
  const per={};let eW=0,eA=0,eB=0,tot=0;
  for(const k of ORDER){const E=w[k],s=E*sh[k],fixed=(E-s)*avgP;const pw=(s*dayP+fixed)/100,pa=(s*avgP+fixed)/100,pb=(s*nightP+fixed)/100;per[k]={E,w:pw*52,b:pb*52};eW+=pw;eA+=pa;eB+=pb;tot+=E}
  const base=(heatD+S.other.kwh)/24*1.5;
- const P=[w.car>0?S.car.kw:0,S.dryer.n>0?2.5:0,S.water.kwh>0&&S.water.shift>0?S.water.kw:0,tubD>0&&S.tub.shift>0?S.tub.kw:0,S.wash.n>0?2:0,S.dish.n>0?1.8:0];
- const sorted=[...P].sort((a,b)=>b-a),unshifted=(S.water.shift===0&&S.water.kwh>0?S.water.kw*.5:0)+(S.tub.shift===0&&tubD>0?S.tub.kw*.5:0),ck=S.cook.kwh>0?S.cook.kw:0;
+ const P=[w.car>0?S.car.kw:0,S.dryer.n>0?2.5:0,S.water.kwh>0&&S.water.shift>0?S.water.kw:0,tubD>0&&TUB.shift>0?TUB.kw:0,S.wash.n>0?2:0,S.dish.n>0?1.8:0];
+ const sorted=[...P].sort((a,b)=>b-a),unshifted=(S.water.shift===0&&S.water.kwh>0?S.water.kw*.5:0)+(TUB.shift===0&&tubD>0?TUB.kw*.5:0),ck=S.cook.kwh>0?S.cook.kw:0;
  const days=m==null?365/12:DIM[m];
  const mk=(e,peak)=>{const t=tierOf(peak+unshifted),mo=e*days/7+t;return{m:mo,t,w:mo*7/days,d:mo/days,y:mo*12}};
  return{W:mk(eW,base+ck+P.reduce((a,b)=>a+b,0)),A:mk(eA,base+ck*.5+sorted[0]+sorted[1]),B:mk(eB,base+Math.max(ck,sorted[0])),per,month:tot*days/7}}
@@ -486,11 +487,11 @@ function wxHtml(){if(!WX)return"";const c=C[lang],now=osloNow(),out=[];for(const
 /* ---- tonight planner ---- */
 let planSel=(()=>{try{return JSON.parse(store.get("sp_plan","[]"))}catch(e){return[]}})();
 function planHtml(){const c=C[lang],now=osloNow(),bl=blocks(now,48),st=bl.find(b=>b.lv==="lo"),names={wash:c.L.wash[0].split(" (")[0],dryer:c.L.dryer[0].split(" (")[0],dish:c.L.dish[0],car:c.L.car[0],tub:c.L.tub[0]};
- const carH=Math.max(1,Math.ceil(S.car.km/10*S.car.per/3/S.car.kw)),tubH=Math.max(1,Math.ceil(S.tub.kwh*TF[now.getUTCMonth()]*S.tub.shift/100/S.tub.kw));
+ const carH=Math.max(1,Math.ceil(S.car.km/10*S.car.per/3/S.car.kw)),tubH=Math.max(1,Math.ceil(TUB.kwh*TF[now.getUTCMonth()]*TUB.shift/100/TUB.kw));
  const dur={wash:2,dryer:2,car:carH,dish:2,tub:tubH};let t=st?st.s.getTime():now.getTime();const rows=[];let spill=false;
- for(const k of ["wash","dryer","car","dish","tub"]){if(!planSel.includes(k))continue;const s0=new Date(t),e0=new Date(t+dur[k]*36e5);if(kind(new Date(t+(dur[k]-1)*36e5))==="day")spill=true;rows.push(`<li><b>${hh(s0.getUTCHours())}–${hh(e0.getUTCHours())}</b><span>${names[k]}</span></li>`);t=e0.getTime()}
+ for(const k of ["wash","dryer","car","dish"]){if(!planSel.includes(k))continue;const s0=new Date(t),e0=new Date(t+dur[k]*36e5);if(kind(new Date(t+(dur[k]-1)*36e5))==="day")spill=true;rows.push(`<li><b>${hh(s0.getUTCHours())}–${hh(e0.getUTCHours())}</b><span>${names[k]}</span></li>`);t=e0.getTime()}
  return `<details class="box" ${store.get("sp_planOpen","")?"open":""} id="planBox"><summary style="font-size:20px;font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer">${c.plT}</summary><p class="mut">${c.plP}</p>
- <div class="chk">${["wash","dryer","dish","car","tub"].map(k=>`<label><input type="checkbox" data-plan="${k}"${planSel.includes(k)?" checked":""}>${names[k]}</label>`).join("")}</div>
+ <div class="chk">${["wash","dryer","dish","car"].map(k=>`<label><input type="checkbox" data-plan="${k}"${planSel.includes(k)?" checked":""}>${names[k]}</label>`).join("")}</div>
  ${rows.length?`<ul class="pln">${rows.join("")}</ul>${spill?`<p class="mut" style="margin-top:8px">${c.plSpill}</p>`:""}`:""}</details>`}
 $("app").addEventListener("change",e=>{const k=e.target.dataset.plan;if(!k)return;planSel=planSel.filter(x=>x!==k);if(e.target.checked)planSel.push(k);store.set("sp_plan",JSON.stringify(planSel));render()});
 $("app").addEventListener("toggle",e=>{if(e.target.id==="planBox")store.set("sp_planOpen",e.target.open?"1":"")},true);
@@ -544,7 +545,7 @@ function renderSum(){const c=C[lang],t=T[lang],now=osloNow(),hr=now.getUTCHours(
  const tips=[];const lo=bl=>bl;
  if(y&&y.cheapPct<60)tips.push([c.t1T,c.t1P]);
  if(mx>=5)tips.push([c.t2T,c.t2P(fmt(mx,1))]);else tips.push([c.t2T,c.t2Pg]);
- if(S.tub.kwh>0)tips.push([c.t3T,c.t3P]);
+
  tips.push([c.t4T,c.t4P]);
  if(!y)tips.push([c.t5T,c.t5P]);
  $("sumTop").innerHTML=`<div class="hello" style="--c:var(--${bg})"><div><h2>${hi}${nm}!</h2><p>${msg}</p></div>${FIG[fig]}</div><div class="kp">${kp}</div>
@@ -621,7 +622,7 @@ $("more").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 function applyZoom(){document.querySelector(".wrap").style.zoom=store.get("sp_zoom","1")}
 applyZoom();loadWx();setInterval(loadWx,36e5);setInterval(loadElvia,36e5);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
-const BUILD="b8";
+const BUILD="b9";
 async function checkUpdate(){try{const t=await fetch("index.html?u="+Date.now(),{cache:"no-store"}).then(r=>r.text());const m=t.match(/const BUILD="([^"]+)"/);if(m&&m[1]!==BUILD){const g=await navigator.serviceWorker?.getRegistration?.();await g?.update?.();location.reload()}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate()});setInterval(checkUpdate,15*60e3);
 /* PIN lock: a simple door, remembered on this phone once opened */
