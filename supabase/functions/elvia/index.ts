@@ -25,7 +25,15 @@ Deno.serve(async (req) => {
     }).then((r) => r.json()).catch(() => null);
     if (!chk || chk.error) return json({ error: chk?.error || "bad_pin" });
 
-    const tok = Deno.env.get("ELVIA_TOKEN");
+    // Tokenet legges inn i appen og lagres i tabellen app_secrets (kan ikke leses fra appen).
+    let tok = Deno.env.get("ELVIA_TOKEN") || "";
+    if (!tok) {
+      const sk = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+      const rows = await fetch(`${url}/rest/v1/app_secrets?id=eq.1&select=elvia_token`, {
+        headers: { apikey: sk, Authorization: `Bearer ${sk}` },
+      }).then((r) => r.json()).catch(() => []);
+      tok = (Array.isArray(rows) && rows[0]?.elvia_token) || "";
+    }
     if (!tok) return json({ error: "no_token" });
     const h = { Authorization: `Bearer ${tok}` };
     const now = new Date();
