@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strømpris hjemme</title>
+<meta name="theme-color" content="#0b8a6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Strømpris">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, plain, for parents glancing at a phone in the kitchen
+   IDEA: a traffic light on the fridge: now is cheap (green) or dearer (amber)
+   PICTURE: the big "now" panel in the price colour, then a schedule of day/night blocks with hanging times
+   COLOUR and TYPE: white / deep night blue, teal cheap, amber dearer, coral warning; Atkinson Hyperlegible
+   LAYOUT: one column, max 640px, big targets; a PIN pad in front on first visit */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0e1622);--ink:light-dark(#13202e,#eef3f8);--mute:light-dark(#566475,#a3b1c2);
+ --card:light-dark(#f3f6f9,#172334);--line:light-dark(#dde4ec,#26354a);
+ --lo:light-dark(#0b8a6f,#2fc4a0);--mid:light-dark(#c47f00,#f2b83a);--hi:light-dark(#d6453a,#ff7a6e);
+ --loBg:light-dark(#d9f3ec,#0f3b33);--midBg:light-dark(#fbefcf,#3d3214);--hiBg:light-dark(#fbe0dc,#4a1f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:clamp(26px,6vw,34px);line-height:1.05;margin:0;text-wrap:balance}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.area{font-size:15px;color:var(--mute);white-space:nowrap}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;cursor:pointer;font-weight:700}
+button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.now{border-radius:22px;padding:22px 22px 20px;color:#fff;background:var(--c);transition:background .4s}
+.now .lbl{font-size:17px;opacity:.92}
+.now .big{font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1.05;margin:2px 0 6px}
+.now .pr{font-size:22px;font-weight:700;white-space:nowrap}
+.now .hint{margin-top:10px;font-size:17px;background:rgba(0,0,0,.16);border-radius:12px;padding:10px 12px}
+.tips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
+@media(max-width:420px){.tips{grid-template-columns:minmax(0,1fr)}}
+.tip{background:var(--card);border-radius:18px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:start}
+.tip svg{width:44px;height:44px;grid-row:span 3}
+.tip h2{font-size:17px;margin:0;color:var(--mute);font-weight:400}
+.tip .t{font-size:30px;font-weight:700;line-height:1.1}
+.tip .t small{display:block;font-size:17px;font-weight:400}
+.tip .s{font-size:15px;color:var(--mute)}
+.warn{background:var(--hiBg);border-radius:18px;padding:16px 18px;margin-bottom:18px}
+.warn b{display:block;font-size:20px;line-height:1.2;margin-bottom:4px}
+.warn p{margin:0 0 6px}
+.tiers{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;margin-top:6px}
+.tiers span{white-space:nowrap}
+h3{font-size:22px;margin:22px 0 8px}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;margin-bottom:6px;background:var(--bgc)}
+.plan .h{font-size:20px;font-weight:700;white-space:nowrap}
+.plan .d{font-size:15px;color:var(--mute)}
+.plan .w{font-weight:700}
+.plan .p{font-weight:700;white-space:nowrap;text-align:right}
+.plan li.cur{outline:2px solid var(--ink)}
+.note{font-size:15px;color:var(--mute);margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.note p{margin:0 0 8px}.note a{color:inherit}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--card);border-radius:14px;padding:5px;margin-bottom:14px}
+.tabs button{border:0;background:none;font-size:18px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.fig{position:relative;height:340px;margin:4px 0 10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.gkey{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.gkey i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.gsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.gsum div{border-radius:16px;padding:12px 14px;font-size:15px}.gsum b{display:block;font-size:24px;white-space:nowrap}
+.inp{display:grid;gap:10px;margin:8px 0 16px}
+.inp .r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 10px 8px 14px}
+.step{display:flex;align-items:center;gap:6px}.step b{min-width:64px;text-align:center;font-size:20px;white-space:nowrap}
+.step button{width:44px;padding:0;font-size:22px}
+.seg{display:flex;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.head{font-size:20px;font-weight:700;line-height:1.3;margin:0 0 12px;background:var(--loBg);border-radius:16px;padding:14px 16px}
+.sc{border-radius:16px;padding:12px 14px;margin-bottom:10px;background:var(--c)}
+.sc .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sc .nm{font-size:20px;font-weight:700}.sc .ds{font-size:15px;color:var(--mute)}
+.sc .bar{height:10px;border-radius:5px;background:var(--b);margin:8px 0}
+.sc .v{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:14px;color:var(--mute)}
+.sc .v b{display:block;font-size:clamp(16px,4.6vw,24px);color:var(--ink);white-space:nowrap}
+.syn{font-size:15px;border-radius:12px;padding:8px 12px;margin:0 0 12px;background:var(--card)}
+.syn.s-ok{background:var(--loBg)}.syn.s-err,.syn.s-ro{background:var(--hiBg)}
+.pl{list-style:none;padding:0;margin:0 0 14px}
+.pl li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.pl .pb{height:12px;background:var(--card);border-radius:6px;overflow:hidden}.pl .pb i{display:block;height:100%;background:var(--lo);border-radius:6px}
+.pl b{white-space:nowrap}
+.ld{background:var(--card);border-radius:16px;margin-bottom:10px;padding:0 14px}
+.ld summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;min-height:56px;align-items:center;cursor:pointer;list-style:none}
+.ld summary::-webkit-details-marker{display:none}
+.ld summary::after{content:"＋";font-weight:700}.ld[open] summary::after{content:"−"}
+.ld .ln{font-size:19px;font-weight:700}.ld .ls{font-size:14px;color:var(--mute);flex:1;text-align:right}
+.ld[open]{padding-bottom:12px}.ld .inp .r{background:var(--bg)}
+.gd{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:15px}.gd p{margin:6px 0 0}
+.out{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:var(--card);border-radius:18px;padding:16px 18px;margin:18px 0}
+.out b{font-size:20px}.out p{margin:0;font-size:15px;color:var(--mute)}
+.out a.big{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;font-size:17px;text-align:center;padding:6px 12px}
+.out .lk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}.out .lk a{color:var(--ink)}
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;z-index:9}
+#lock[hidden]{display:none}
+#lock h2{margin:0;font-size:26px}
+.dots{display:flex;gap:16px;height:22px}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.dots i.on{background:var(--ink)}
+.dots.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.pad button{height:76px;border-radius:50%;font-size:28px}
+.pad button.x{background:none;border:0;font-size:17px}
+#msg{min-height:24px;color:var(--hi);margin:0}
+@media(prefers-reduced-motion:reduce){.now{transition:none}.dots.bad{animation:none}}
+</style>
+</head>
+<body>
+<div id="lock">
+ <h2 id="lt">Skriv inn kode</h2>
+ <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+ <p id="msg"></p>
+ <div class="pad" id="pad"></div>
+</div>
+<div class="wrap">
+<header>
+ <h1 id="ttl">Strømpris hjemme</h1>
+ <div class="ctl"><span class="area">Norgespris · Elvia</span><button id="lang" type="button">English</button></div>
+</header>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tNow" aria-selected="true">Nå</button><button type="button" role="tab" id="tGraph" aria-selected="false">Graf</button><button type="button" role="tab" id="tSave" aria-selected="false">Sparing</button></div>
+<main id="app"></main>
+<section id="graph" hidden><h3 id="gt" style="margin-top:0">Pris neste 48 timer</h3><div class="fig"><svg id="chart" role="img" aria-label="Pris per time"></svg></div><div class="gkey" id="gkey"></div><div class="gsum" id="gsum"></div></section>
+<section id="save" hidden></section>
+<div class="note" id="note"></div>
+</div>
+<script>
+{
+/* Prices in øre/kWh incl. VAT. Update when rates change (Norgespris 2027 is proposed at 56.25). */
+const NORGESPRIS=50, NET_DAY=46.6, NET_NIGHT=31.4;
+const TIERS=[["0–2 kW",150],["2–5 kW",250],["5–10 kW",420],["10–15 kW",585]];
+const SUPA_URL="__SUPA_URL__",SUPA_KEY="__SUPA_KEY__";
+async function rpc(fn,body){const r=await fetch(SUPA_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(!r.ok){const e=new Error("http "+r.status);e.code="net";throw e}const j=await r.json();if(j&&j.error){const e=new Error(j.error);e.code=j.error;throw e}return j}
+const LOADS={dryer:3,car:20};
+const T={
+ no:{ttl:"Strømpris hjemme",lock:"Skriv inn kode",wrong:"Feil kode, prøv igjen",locked:"For mange forsøk. Vent en time.",offline:"Får ikke kontakt. Sjekk nettet og prøv igjen.",del:"Slett",now:"Akkurat nå",lo:"Billig",hi:"Dyrere",ore:"øre/kWh",
+  until:t=>`til ${t}`,goNow:"Godt tidspunkt å vaske, tørke og lade nå.",waitTo:t=>`Billigere fra ${t}. Vent med tørketrommel og lading hvis du kan.`,
+  dryer:"Tørketrommel",car:"Lade bilen",start:"Start",now2:"Nå",save:k=>`sparer ca. ${k} kr per gang`,cheapNow:"Det er billig nå",
+  warnT:"Ikke kjør tørketrommel og lade bilen samtidig",
+  warnP:"Nettleien har et fast månedsbeløp som bestemmes av de 3 timene med høyest strømforbruk i måneden. Mye strøm på én gang kan gi et dyrere trinn hele måneden. Spre det store forbruket utover.",
+  plan:"Neste døgn",outT:"Strømbrudd i nærområdet",outP:"Åpne Elvias strømbruddskart og søk på adressen. Der ser dere pågående og planlagte brudd, og når strømmen ventes tilbake.",outB:"Se strømbrudd på Elvias kart",outH:"Jeg har strømbrudd – hva gjør jeg?",outPl:"Planlagte strømbrudd",night:"Natt",day:"Dag",wkend:"Helg",holiday:"Helligdag",
+  n1:"Prisen er Norgespris (50 øre) pluss nettleie fra Elvia: 46,6 øre på hverdager 06–22, og 31,4 øre om natten, i helger og på helligdager. Alt inkludert mva.",
+  n2:"Norgespris gjelder de første 5 000 kWh hver måned. Over det betaler dere vanlig spotpris.",
+  n3:"Satser fra Elvia (1. juli 2026) og regjeringen. De kan endres ved nyttår.",
+  tNow:"Nå",tGraph:"Graf",tSave:"Sparing",sh:"Hva koster tørk og lading?",sp:"Sammenlign hva dere betaler hvis dere bruker strømmen på dyreste tid, på helt tilfeldig tid, eller på billigste tid.",qD:"Tørketrommel per uke",qC:"Lading per uke",qK:"Laderens effekt (kW)",runs:"ganger",worst:"Verst",avg:"Snitt",best:"Best",dW:"Alt på dagtid, og tørk og lading samtidig",dA:"Tilfeldig tid, av og til samtidig",dB:"Natt og helg, aldri samtidig",pd:"dag",pw:"uke",pm:"måned",py:"år",head:(a,b,c,d)=>`Med best timing sparer dere ca. ${a} kr i måneden (${c} kr i året) mot verst, og ${b} kr i måneden (${d} kr i året) mot snitt.`,inc:"Inkluderer strøm, nettleie og trinnet i nettleien (de 3 timene med høyest forbruk). Regnet med 3 kWh per tørk og 2 kW annet forbruk i huset.",gt:"Pris neste 48 timer",nowMark:"nå",cheapH:"Billige timer",dearH:"Dyrere timer",
+  days:["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"],tom:"i morgen",today:"i dag"},
+ en:{ttl:"Power price at home",lock:"Enter code",wrong:"Wrong code, try again",locked:"Too many tries. Wait an hour.",offline:"Can\u2019t connect. Check the network and try again.",del:"Delete",now:"Right now",lo:"Cheap",hi:"Dearer",ore:"øre/kWh",
+  until:t=>`until ${t}`,goNow:"Good time to wash, dry and charge now.",waitTo:t=>`Cheaper from ${t}. Wait with the dryer and charging if you can.`,
+  dryer:"Tumble dryer",car:"Charge the car",start:"Start",now2:"Now",save:k=>`saves about ${k} kr each time`,cheapNow:"It's cheap right now",
+  warnT:"Don't run the dryer and charge the car at the same time",
+  warnP:"The grid fee has a monthly amount set by your 3 highest-use hours of the month. A lot of power at once can put you in a dearer step for the whole month. Spread big loads out.",
+  plan:"Next 24 hours",outT:"Power outages nearby",outP:"Open Elvia\u2019s outage map and search for the address. It shows current and planned outages and when power is expected back.",outB:"See outages on Elvia\u2019s map",outH:"I have a power cut – what do I do?",outPl:"Planned outages",night:"Night",day:"Day",wkend:"Weekend",holiday:"Holiday",
+  n1:"Price is Norgespris (50 øre) plus Elvia's grid fee: 46.6 øre on weekdays 06–22, and 31.4 øre at night, weekends and public holidays. All incl. VAT.",
+  n2:"Norgespris covers the first 5,000 kWh each month. Above that you pay the normal spot price.",
+  n3:"Rates from Elvia (1 July 2026) and the government. They may change at New Year.",
+  tNow:"Now",tGraph:"Graph",tSave:"Savings",sh:"What do drying and charging cost?",sp:"Compare what you pay if you use power at the dearest time, at random times, or at the cheapest time.",qD:"Dryer runs per week",qC:"Car charging per week",qK:"Charger power (kW)",runs:"runs",worst:"Worst",avg:"Average",best:"Best",dW:"All in daytime, dryer and car at the same time",dA:"Random times, sometimes at once",dB:"Nights and weekends, never at once",pd:"day",pw:"week",pm:"month",py:"year",head:(a,b,c,d)=>`With the best timing you save about ${a} kr a month (${c} kr a year) vs worst, and ${b} kr a month (${d} kr a year) vs average.`,inc:"Includes power, grid fee and the grid fee step (your 3 highest-use hours). Assumes 3 kWh per dryer run and 2 kW other use in the house.",gt:"Price next 48 hours",nowMark:"now",cheapH:"Cheap hours",dearH:"Dearer hours",
+  days:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],tom:"tomorrow",today:"today"}};
+const ICON={dryer:'<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="5" y="3" width="34" height="38" rx="6" fill="var(--mid)" opacity=".25"/><rect x="5" y="3" width="34" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="22" cy="25" r="10" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M16 25c2-3 4 3 6 0s4 3 6 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="1.8" fill="currentColor"/><circle cx="18" cy="9" r="1.8" fill="currentColor"/></svg>',
+ car:'<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M6 27l4-10c1-2 2-3 4-3h16c2 0 3 1 4 3l4 10v7H6z" fill="var(--lo)" opacity=".25"/><path d="M6 27l4-10c1-2 2-3 4-3h16c2 0 3 1 4 3l4 10v7H6zM6 27h32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="13" cy="34" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><circle cx="31" cy="34" r="3.5" fill="var(--bg)" stroke="currentColor" stroke-width="2.5"/><path d="M23 4l-4 6h5l-3 6" fill="none" stroke="var(--mid)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const store={get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("sp_lang","no");
+const $=id=>document.getElementById(id);
+const hh=h=>String(h%24).padStart(2,"0")+":00";
+const dk=d=>d.toISOString().slice(0,10);
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return Date.UTC(y,mo-1,da)}
+const holCache={};
+function holidays(y){if(holCache[y])return holCache[y];const e=easter(y),D=864e5,s=new Set(["01-01","05-01","05-17","12-25","12-26"].map(x=>`${y}-${x}`));[-3,-2,0,1,39,49,50].forEach(n=>s.add(dk(new Date(e+n*D))));return holCache[y]=s}
+/* Oslo wall-clock now, as a UTC-based Date so getUTC* gives Oslo date/hour */
+function osloNow(){const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Oslo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return new Date(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour))}
+function kind(d){const wd=d.getUTCDay(),h=d.getUTCHours();if(holidays(d.getUTCFullYear()).has(dk(d)))return"holiday";if(wd===0||wd===6)return"wkend";return h>=6&&h<22?"day":"night"}
+const price=k=>NORGESPRIS+(k==="day"?NET_DAY:NET_NIGHT);
+function blocks(start,hours){const out=[];for(let i=0;i<hours;i++){const d=new Date(start.getTime()+i*36e5),k=kind(d),lv=k==="day"?"mid":"lo";const last=out[out.length-1];if(last&&last.k===k)last.n++;else out.push({s:d,k,lv,n:1})}return out}
+function dayLbl(d,now){const t=T[lang];const diff=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()))/864e5);return diff===0?t.today:diff===1?t.tom:t.days[d.getUTCDay()]}
+function render(){
+ const t=T[lang];document.documentElement.lang=lang==="no"?"no":"en";$("ttl").textContent=t.ttl;document.title=t.ttl;$("lang").textContent=lang==="no"?"English":"Norsk";
+ $("lt").textContent=t.lock;$("pad").querySelector(".x").textContent=t.del;
+ const now=osloNow(),k=kind(now),lv=k==="day"?"mid":"lo",bl=blocks(now,48),cur=bl[0],next=bl[1];
+ const endT=next?hh(next.s.getUTCHours()):"";
+ const nextCheap=bl.find(b=>b.lv==="lo");
+ const whenTxt=b=>`${dayLbl(b.s,now)==="i dag"||dayLbl(b.s,now)==="today"?"":dayLbl(b.s,now)+" "}${lang==="no"?"kl. ":""}${hh(b.s.getUTCHours())}`.trim();
+ const save=x=>{const v=x*(NET_DAY-NET_NIGHT)/100;return(v<10?v.toFixed(1):v.toFixed(0)).replace(".",lang==="no"?",":".")};
+ const tip=key=>{const cheap=lv==="lo";return `<div class="tip">${ICON[key]}<h2>${t[key]}</h2><div class="t">${cheap?t.now2:`<small>${t.start}</small>${whenTxt(nextCheap)}`}</div><div class="s">${cheap?t.cheapNow:t.save(save(LOADS[key]))}</div></div>`};
+ const plan=bl.slice(0,6).map((b,i)=>{const e=new Date(b.s.getTime()+b.n*36e5);return `<li class="${i===0?"cur":""}" style="--bgc:var(--${b.lv}Bg)"><span class="h">${hh(b.s.getUTCHours())}</span><span><span class="w">${t[b.k]}</span><br><span class="d">${dayLbl(b.s,now)} · ${hh(b.s.getUTCHours())}–${hh(e.getUTCHours())}</span></span><span class="p">${price(b.k).toFixed(0)} øre</span></li>`}).join("");
+ $("app").innerHTML=`
+ <section class="now" style="--c:var(--${lv})"><div class="lbl">${t.now} · ${t[k]}</div>
+  <div class="big">${lv==="lo"?t.lo:t.hi}</div><div class="pr">${price(k).toFixed(0)} ${t.ore} <span style="font-weight:400;font-size:17px">${endT?t.until(endT):""}</span></div>
+  <div class="hint">${lv==="lo"?t.goNow:t.waitTo(whenTxt(nextCheap))}</div></section>
+ <div class="tips">${tip("dryer")}${tip("car")}</div>
+ <div class="warn"><b>${t.warnT}</b><p>${t.warnP}</p><div class="tiers">${TIERS.map(([a,b])=>`<span>${a}: ${b} kr</span>`).join("")}</div></div>
+ <h3>${t.plan}</h3><ul class="plan">${plan}</ul>
+ <div class="out"><b>${t.outT}</b><p>${t.outP}</p><a class="big" href="https://strombruddskart.elvia.no/" target="_blank" rel="noopener">${t.outB}</a>
+ <div class="lk"><a href="https://www.elvia.no/drift-og-vedlikehold/strombrudd/jeg-har-strombrudd-hva-gjor-jeg/" target="_blank" rel="noopener">${t.outH}</a><a href="https://www.elvia.no/english/planned-power-outages/" target="_blank" rel="noopener">${t.outPl}</a></div></div>`;
+$("tNow").textContent=t.tNow;$("tGraph").textContent=t.tGraph;$("tSave").textContent=t.tSave;if(view==="graph")draw();if(view==="save")renderSave();
+ $("note").innerHTML=`<p>${t.n1}</p><p>${t.n2}</p><p>${t.n3}</p>`;
+}
+let view=store.get("sp_view","now");
+const fmt=(v,d=0)=>Number(v).toLocaleString(lang==="no"?"nb-NO":"en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const kr=v=>fmt(Math.round(v));
+const tierOf=kw=>{const caps=[2,5,10,15,20],fees=[150,250,420,585,755];const i=caps.findIndex(c=>kw<c);return fees[i<0?4:i]};
+/* field: [default,min,max,step,decimals] */
+const F={heat:{kwh:[30,0,150,5,0],shift:[20,0,60,10,0]},water:{kwh:[7,0,30,1,0],kw:[2,1,4,.5,1],shift:[100,0,100,25,0]},
+ car:{km:[300,0,2000,50,0],per:[2,1,4,.5,1],kw:[7.4,3.7,11,0,1]},dryer:{n:[4,0,21,1,0],kwh:[3,.5,6,.5,1]},
+ wash:{n:[4,0,21,1,0],kwh:[1,.3,3,.1,1]},dish:{n:[5,0,21,1,0],kwh:[1,.3,3,.1,1]},other:{kwh:[8,0,40,1,0]}};
+const ORDER=["heat","water","car","dryer","wash","dish","other"];
+const C={no:{
+ sh:"Full sparekalkulator",sp:"Fyll inn hvordan huset bruker strøm. Kalkulatoren viser hva det koster om dere bruker strømmen på verst tenkelig tid, på tilfeldig tid, og på best mulig tid, og hvor mye hver ting betyr.",
+ worst:"Verst",avg:"Snitt",best:"Best",dW:"Alt som kan flyttes skjer på dagtid, og store ting går samtidig",dA:"Tilfeldig tid, av og til samtidig",dB:"Alt som kan flyttes skjer natt og helg, én stor ting om gangen",
+ pd:"dag",pw:"uke",pm:"måned",py:"år",
+ head:(a,b,c,d)=>`Med best timing sparer dere ca. ${a} kr i måneden (${c} kr i året) mot verst, og ${b} kr i måneden (${d} kr i året) mot snitt.`,
+ per:"Hva sparer mest, per år",tier:"Ikke kjøre ting samtidig (nettleie-trinn)",save:"sparer",use:"Forbruk",guide:"Slik stiller dere inn",
+ cap:k=>`Obs: ca. ${k} kWh i måneden. Norgespris gjelder bare de første 5 000 kWh, resten koster spotpris.`,
+ inc:"Med i regnestykket: Norgespris 50 øre, Elvias nettleie (46,6 øre dag / 31,4 øre natt og helg) og trinnet i nettleien, som bestemmes av de 3 timene med høyest forbruk i måneden. Fastbeløpet i nettleien er regnet ut fra hvor mye som går samtidig.",
+ sync:{on:"Synket. Endringer lagres og vises på alle telefonene.",saving:"Lagrer …",ro:"",off:"Lagret på denne telefonen. Synker når nettet er tilbake.",err:"Fikk ikke kontakt. Lagret på telefonen, prøver igjen snart.",wait:"Kobler til …"},
+ f:{kwh:"kWh per dag",shift:"Kan flyttes til natt",kw:"Effekt (kW)",km:"Kjøring per uke (km)",per:"kWh per mil",n:"Ganger per uke",kwhRun:"kWh per gang"},
+ L:{heat:["Oppvarming","Varmepumpe, panelovner og varmekabler. Dette er ofte 60 % av strømmen i et hus.",
+   "Typisk 30–50 kWh per dag midtvinters og nesten 0 om sommeren. Bruk et snitt for året: 20–30 kWh for et vanlig hus. Finner dere tallet på strømregningen, del årsforbruket til oppvarming på 365.",
+   "Andelen som kan flyttes: med smarte termostater eller varmekabler med timer kan dere varme litt ekstra om natten og senke 1–2 grader på dagtid. 20 % er realistisk. Ikke skru ned så mye at det blir kaldt og fuktig."],
+  water:["Varmtvannsbereder","Varmer vann til dusj og vask. Typisk 15–20 % av strømmen.",
+   "Et par bruker ofte 5–8 kWh per dag. Effekten står på merkeskiltet på berederen, som regel 2 kW (noen har 3 kW).",
+   "Sett en timer eller smartbryter på berederen så den bare varmer 22–06. En 200-liters bereder holder vanligvis varmt vann hele dagen. Da kan 100 % flyttes."],
+  car:["Elbil","Lading hjemme. En elbil bruker ca. 2 kWh per mil (1,5 om sommeren, 2,5 i kulde).",
+   "Kjøring per uke: se på kilometertelleren eller anslå. Laderens effekt står i laderappen eller på laderen: 3,7 kW (vanlig stikkontakt / svak lader), 7,4 kW (vanlig hjemmelader) eller 11 kW.",
+   "Still inn bilen eller laderappen til å starte lading kl. 22:00 på hverdager. I helgene er det billig hele døgnet. Tips: senk ladeeffekten til 3,7 kW om natten, så holder dere dere i et lavere nettleie-trinn."],
+  dryer:["Tørketrommel","En av de største strømtyvene blant hvitevarene.",
+   "Kondenstørketrommel: 3–4 kWh per tur. Varmepumpetørketrommel: 1,5–2 kWh. Typen står i bruksanvisningen eller på døren.",
+   "Bruk startforsinkelse (\"utsatt start\") så den går etter kl. 22, eller kjør i helgen. Ikke kjør samtidig som bilen lader."],
+  wash:["Vaskemaskin","Mest strøm går til å varme vannet.",
+   "Ca. 1 kWh på 60 grader, 0,5 kWh på 40 grader.",
+   "Bruk utsatt start til kl. 22 eller vask i helgen. 40 grader er nok til det meste og halverer forbruket."],
+  dish:["Oppvaskmaskin","Liten post, men lett å flytte.",
+   "Ca. 1 kWh per vask på vanlig program, mindre på ECO.",
+   "Sett på utsatt start før dere legger dere, så går den om natten. ECO-programmet tar lengre tid men bruker mindre strøm."],
+  other:["Annet i huset","Kjøleskap, fryser, lys, TV, matlaging. Dette kan ikke flyttes, men teller med i regningen og i nettleie-trinnet.",
+   "Typisk 6–10 kWh per dag for et par.",
+   "Ingenting å stille inn her. Dette er med for at totalen skal bli riktig."]}},
+ en:{
+ sh:"Full savings calculator",sp:"Fill in how the house uses power. The calculator shows the cost if you use power at the worst time, at random times and at the best time, and how much each thing matters.",
+ worst:"Worst",avg:"Average",best:"Best",dW:"Everything that can move runs in daytime, big things at once",dA:"Random times, sometimes at once",dB:"Everything that can move runs nights and weekends, one big thing at a time",
+ pd:"day",pw:"week",pm:"month",py:"year",
+ head:(a,b,c,d)=>`With the best timing you save about ${a} kr a month (${c} kr a year) vs worst, and ${b} kr a month (${d} kr a year) vs average.`,
+ per:"What saves most, per year",tier:"Not running things at once (grid step)",save:"saves",use:"Use",guide:"How to set it up",
+ cap:k=>`Note: about ${k} kWh a month. Norgespris only covers the first 5,000 kWh; the rest costs spot price.`,
+ inc:"Included: Norgespris 50 øre, Elvia's grid fee (46.6 øre day / 31.4 øre night and weekend) and the grid fee step, set by your 3 highest-use hours of the month. The step is worked out from how much runs at once.",
+ sync:{on:"Synced. Changes are saved and shown on every phone.",saving:"Saving …",ro:"",off:"Saved on this phone. Will sync when back online.",err:"Couldn't connect. Saved on the phone, will retry soon.",wait:"Connecting …"},
+ f:{kwh:"kWh per day",shift:"Can move to night",kw:"Power (kW)",km:"Driving per week (km)",per:"kWh per 10 km",n:"Times per week",kwhRun:"kWh per run"},
+ L:{heat:["Heating","Heat pump, panel heaters and floor heating. Often 60% of a house's power.",
+   "Typically 30–50 kWh a day in midwinter and almost 0 in summer. Use a yearly average: 20–30 kWh for a normal house.",
+   "Share that can move: with smart thermostats or timed floor heating you can heat a little extra at night and lower 1–2 degrees by day. 20% is realistic."],
+  water:["Water heater","Heats water for showers and washing. Typically 15–20% of power.",
+   "A couple often uses 5–8 kWh a day. Power is on the tank's label, usually 2 kW.",
+   "Put a timer or smart switch on the tank so it only heats 22–06. A 200-litre tank usually lasts the day. Then 100% can move."],
+  car:["Electric car","Charging at home. An EV uses about 2 kWh per 10 km.",
+   "Driving per week: check the odometer or estimate. Charger power is in the charger app: 3.7, 7.4 or 11 kW.",
+   "Set the car or charger app to start at 22:00 on weekdays. Weekends are cheap all day. Tip: lower charging to 3.7 kW at night to stay in a lower grid step."],
+  dryer:["Tumble dryer","One of the biggest power users among appliances.",
+   "Condenser dryer: 3–4 kWh a run. Heat pump dryer: 1.5–2 kWh.",
+   "Use delayed start so it runs after 22:00, or run it at weekends. Don't run it while the car charges."],
+  wash:["Washing machine","Most power goes to heating water.",
+   "About 1 kWh at 60°, 0.5 kWh at 40°.",
+   "Use delayed start to 22:00 or wash at weekends. 40° is enough for most things."],
+  dish:["Dishwasher","Small, but easy to move.",
+   "About 1 kWh a wash, less on ECO.",
+   "Set delayed start before bed so it runs at night."],
+  other:["Other in the house","Fridge, freezer, lights, TV, cooking. Can't move, but counts in the bill and the grid step.",
+   "Typically 6–10 kWh a day for a couple.",
+   "Nothing to set here. It's included so the total is right."]}}};
+const defaults=()=>Object.fromEntries(ORDER.map(k=>[k,Object.fromEntries(Object.entries(F[k]).map(([f,d])=>[f,d[0]]))]));
+function clean(o){const d=defaults();if(!o||typeof o!=="object")return d;for(const k of ORDER)for(const f in F[k]){const v=Number(o[k]&&o[k][f]),[,mn,mx]=F[k][f];if(Number.isFinite(v))d[k][f]=Math.min(mx,Math.max(mn,v))}return d}
+let S=(()=>{try{return clean(JSON.parse(store.get("sp_calc","null")))}catch(e){return defaults()}})(),open=store.get("sp_open","");
+let syncState="wait",pin=store.get("sp_pin",""),lastAt="",writing=false,dirty=false,timer=null;
+function calc(){const dayP=NORGESPRIS+NET_DAY,nightP=NORGESPRIS+NET_NIGHT,avgP=(80*dayP+88*nightP)/168;
+ const w={heat:S.heat.kwh*7,water:S.water.kwh*7,car:S.car.km/10*S.car.per,dryer:S.dryer.n*S.dryer.kwh,wash:S.wash.n*S.wash.kwh,dish:S.dish.n*S.dish.kwh,other:S.other.kwh*7};
+ const sh={heat:S.heat.shift/100,water:S.water.shift/100,car:1,dryer:1,wash:1,dish:1,other:0};
+ const per={};let eW=0,eA=0,eB=0,tot=0;
+ for(const k of ORDER){const E=w[k],s=E*sh[k],fixed=(E-s)*avgP;const pw=(s*dayP+fixed)/100,pa=(s*avgP+fixed)/100,pb=(s*nightP+fixed)/100;per[k]={E,w:pw*52,b:pb*52};eW+=pw;eA+=pa;eB+=pb;tot+=E}
+ const base=(S.heat.kwh+S.other.kwh)/24*1.5;
+ const P=[w.car>0?S.car.kw:0,S.dryer.n>0?2.5:0,S.water.kwh>0&&S.water.shift>0?S.water.kw:0,S.wash.n>0?2:0,S.dish.n>0?1.8:0];
+ const sorted=[...P].sort((a,b)=>b-a),unshifted=S.water.shift===0&&S.water.kwh>0?S.water.kw*.5:0;
+ const mk=(e,peak)=>{const t=tierOf(peak+unshifted),m=e*365/7/12+t;return{m,t,w:m*12/52,d:m*12/365,y:m*12}};
+ return{W:mk(eW,base+P.reduce((a,b)=>a+b,0)),A:mk(eA,base+sorted[0]+sorted[1]),B:mk(eB,base+sorted[0]),per,month:tot*365/7/12}}
+function syncLine(){const s=C[lang].sync;return syncState==="ok"?s.on:syncState==="saving"?s.saving:syncState==="ro"?s.ro:syncState==="err"?s.err:syncState==="off"?s.off:s.wait}
+function renderSave(){const c=C[lang],r=calc(),mx=Math.max(r.W.m,1);
+ const card=(n,ds,o,bg,b)=>`<div class="sc" style="--c:var(--${bg});--b:var(--${b})"><div class="top"><span class="nm">${n}</span><span class="ds">${ds}</span></div><div class="bar" style="width:${(o.m/mx*100).toFixed(1)}%"></div><div class="v"><span><b>${kr(o.d)} kr</b>${c.pd}</span><span><b>${kr(o.w)} kr</b>${c.pw}</span><span><b>${kr(o.m)} kr</b>${c.pm}</span><span><b>${kr(o.y)} kr</b>${c.py}</span></div></div>`;
+ const fld=(k,f)=>{const [, , ,st,dec]=F[k][f],v=S[k][f];let lbl=c.f[f];if(f==="kwh"&&["dryer","wash","dish"].includes(k))lbl=c.f.kwhRun;
+  if(k==="car"&&f==="kw")return `<div class="r"><span>${c.f.kw}</span><span class="seg">${[3.7,7.4,11].map(x=>`<button type="button" data-set="car.kw.${x}" aria-pressed="${v===x}">${fmt(x,1)}</button>`).join("")}</span></div>`;
+  return `<div class="r"><span>${lbl}</span><span class="step"><button type="button" data-st="${k}.${f}.-1" aria-label="−">−</button><b>${fmt(v,dec)}${f==="shift"?" %":""}</b><button type="button" data-st="${k}.${f}.1" aria-label="+">+</button></span></div>`};
+ const loads=ORDER.map(k=>{const [n,d,g1,g2]=c.L[k],p=r.per[k],sv=p.w-p.b,isOpen=open===k;
+  return `<details class="ld" data-k="${k}"${isOpen?" open":""}><summary><span class="ln">${n}</span><span class="ls">${fmt(p.E*52)} kWh/${c.py}${sv>=1?` · ${c.save} ${kr(sv)} kr`:""}</span></summary>
+  <p>${d}</p><div class="inp">${Object.keys(F[k]).map(f=>fld(k,f)).join("")}</div><div class="gd"><b>${c.guide}</b><p>${g1}</p><p>${g2}</p></div></details>`}).join("");
+ const maxSave=Math.max(...ORDER.map(k=>r.per[k].w-r.per[k].b),(r.W.t-r.B.t)*12,1);
+ const bars=ORDER.filter(k=>r.per[k].w-r.per[k].b>=1).sort((a,b)=>(r.per[b].w-r.per[b].b)-(r.per[a].w-r.per[a].b)).map(k=>{const v=r.per[k].w-r.per[k].b;return `<li><span>${c.L[k][0]}</span><span class="pb"><i style="width:${(v/maxSave*100).toFixed(1)}%"></i></span><b>${kr(v)} kr</b></li>`}).join("")+((r.W.t-r.B.t)>0?`<li><span>${c.tier}</span><span class="pb"><i style="width:${Math.min(100,(r.W.t-r.B.t)*12/maxSave*100).toFixed(1)}%;background:var(--mid)"></i></span><b>${kr((r.W.t-r.B.t)*12)} kr</b></li>`:"");
+ $("save").innerHTML=`<h3 style="margin-top:0">${c.sh}</h3><p style="margin:0 0 10px">${c.sp}</p>
+ <p class="syn s-${syncState}">${syncLine()}</p>
+ <p class="head">${c.head(kr(r.W.m-r.B.m),kr(r.A.m-r.B.m),kr(r.W.y-r.B.y),kr(r.A.y-r.B.y))}</p>
+ ${card(c.worst,c.dW,r.W,"hiBg","hi")}${card(c.avg,c.dA,r.A,"midBg","mid")}${card(c.best,c.dB,r.B,"loBg","lo")}
+ ${r.month>5000?`<p class="syn s-err">${c.cap(fmt(r.month))}</p>`:""}
+ <h3>${c.per}</h3><ul class="pl">${bars}</ul>
+ <div class="loads">${loads}</div>
+ <p style="font-size:15px;color:var(--mute)">${c.inc}</p>`}
+function change(k,f,v){const [,mn,mx]=F[k][f];S[k][f]=Math.round(Math.min(mx,Math.max(mn,v))*100)/100;store.set("sp_calc",JSON.stringify(S));renderSave();queueSave()}
+function queueSave(){if(!pin)return;dirty=true;clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){if(writing||!dirty)return;writing=true;dirty=false;syncState="saving";if(view==="save")updSync();
+ try{const r=await rpc("save_settings",{p_pin:pin,p_data:{s:S}});lastAt=String(r.updated_at||"");syncState="ok"}catch(e){if(e.code==="bad_pin")relock();dirty=true;syncState=navigator.onLine===false?"off":"err";setTimeout(()=>{if(dirty)flush()},30000)}
+ writing=false;if(view==="save")updSync();if(dirty)flush()}
+function updSync(){const el=document.querySelector("#save .syn");if(el){el.className="syn s-"+syncState;el.textContent=syncLine()}}
+$("save").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.st){const [k,f,d]=b.dataset.st.split(".");change(k,f,S[k][f]+F[k][f][3]*(+d))}
+ else if(b.dataset.set){const [k,f,...v]=b.dataset.set.split(".");change(k,f,+v.join("."))}});
+$("save").addEventListener("toggle",e=>{const d=e.target;if(d.tagName==="DETAILS"){if(d.open){open=d.dataset.k;store.set("sp_open",open)}else if(open===d.dataset.k){open="";store.set("sp_open","")}}},true);
+async function pull(){if(!pin||writing||dirty)return;
+ try{const r=await rpc("get_settings",{p_pin:pin});const at=String(r&&r.updated_at||"");
+  if(r&&r.data&&r.data.s){if(at!==lastAt){lastAt=at;S=clean(r.data.s);store.set("sp_calc",JSON.stringify(S))}}else{dirty=true;flush()}
+  if(syncState!=="saving")syncState="ok"}catch(e){if(e.code==="bad_pin"){relock();return}syncState=navigator.onLine===false?"off":"err"}
+ if(view==="save")renderSave()}
+setInterval(()=>{if(document.visibilityState==="visible")pull()},30000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
+const chart=$("chart");
+function draw(){const t=T[lang],W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
+ const now=osloNow(),N=48,hrs=[...Array(N)].map((_,i)=>{const d=new Date(now.getTime()+i*36e5),k=kind(d);return{d,k,p:price(k),lv:k==="day"?"mid":"lo"}});
+ const L=40,R=8,Tp=22,B=38,cw=(W-L-R)/N,top=Math.ceil((NORGESPRIS+NET_DAY+10)/20)*20,y=v=>Tp+(H-Tp-B)*(1-v/top);
+ let g="";for(let v=0;v<=top;v+=20)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`;
+ g+=`<text x="${L}" y="14" font-size="13" fill="var(--mute)">øre/kWh</text>`;
+ hrs.forEach((h,i)=>{const x=L+i*cw;g+=`<rect x="${(x+cw*.12).toFixed(1)}" y="${y(h.p).toFixed(1)}" width="${(cw*.76).toFixed(1)}" height="${(y(0)-y(h.p)).toFixed(1)}" rx="${Math.min(3,cw/4).toFixed(1)}" fill="var(--${h.lv})"/>`;
+  const hr=h.d.getUTCHours();if(hr===0&&i>0)g+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${y(0)+30}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".5"/><text x="${x+4}" y="${Tp+12}" font-size="13" fill="var(--ink)">${dayLbl(h.d,now)}</text>`;
+  if(hr%(W<520?12:6)===0)g+=`<text x="${x}" y="${H-B+18}" text-anchor="middle" font-size="13" fill="var(--mute)">${hh(hr)}</text>`});
+ g+=`<rect x="${L}" y="${y(0)}" width="${cw}" height="6" fill="var(--ink)"/><text x="${L+2}" y="${H-4}" font-size="13" font-weight="700" fill="var(--ink)">${t.nowMark}</text>`;
+ chart.innerHTML=g;
+ $("gt").textContent=t.gt;
+ $("gkey").innerHTML=`<span><i style="background:var(--lo)"></i>${t.cheapH}: ${price("night").toFixed(0)} øre</span><span><i style="background:var(--mid)"></i>${t.dearH}: ${price("day").toFixed(0)} øre</span>`;
+ const nc=hrs.filter(h=>h.lv==="lo").length;
+ $("gsum").innerHTML=`<div style="background:var(--loBg)">${t.cheapH}<b>${nc} / ${N}</b></div><div style="background:var(--midBg)">${t.dearH}<b>${N-nc} / ${N}</b></div>`}
+const ro=new ResizeObserver(draw);ro.observe(chart);
+function setView(v){view=v;store.set("sp_view",v);$("app").hidden=v!=="now";$("graph").hidden=v!=="graph";$("save").hidden=v!=="save";$("tNow").setAttribute("aria-selected",v==="now");$("tGraph").setAttribute("aria-selected",v==="graph");$("tSave").setAttribute("aria-selected",v==="save");if(v==="graph")draw();if(v==="save")renderSave()}
+$("tNow").addEventListener("click",()=>setView("now"));$("tGraph").addEventListener("click",()=>setView("graph"));$("tSave").addEventListener("click",()=>setView("save"));
+/* PIN lock: a simple door, remembered on this phone once opened */
+let entry="";
+const pad=$("pad");pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join("")+`<span></span><button type="button" data-n="0">0</button><button type="button" class="x" data-n="x">Slett</button>`;
+const dots=()=>$("dots").querySelectorAll("i").forEach((d,i)=>d.classList.toggle("on",i<entry.length));
+function relock(){pin="";store.set("sp_pin","");entry="";dots();$("lock").hidden=false}
+const shake=()=>{const d=$("dots");d.classList.remove("bad");void d.offsetWidth;d.classList.add("bad");setTimeout(()=>{entry="";dots()},350)};
+async function press(n){$("msg").textContent="";if(n==="x"){entry=entry.slice(0,-1);dots();return}if(entry.length>=4)return;entry+=n;dots();
+ if(entry.length===4){$("msg").textContent="…";try{await rpc("get_settings",{p_pin:entry});pin=entry;store.set("sp_pin",pin);$("lock").hidden=true;$("msg").textContent="";pull()}
+  catch(e){$("msg").textContent=e.code==="bad_pin"?T[lang].wrong:e.code==="locked"?T[lang].locked:T[lang].offline;shake()}}}
+pad.addEventListener("click",e=>{const b=e.target.closest("button");if(b)press(b.dataset.n)});
+document.addEventListener("keydown",e=>{if($("lock").hidden)return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("x")});
+if(pin){$("lock").hidden=true;pull()}
+$("lang").addEventListener("click",()=>{lang=lang==="no"?"en":"no";store.set("sp_lang",lang);render()});
+render();setView(view);
+setInterval(render,60000);
+}
+</script>
+</body>
+</html>
