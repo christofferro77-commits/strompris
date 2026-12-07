@@ -131,11 +131,21 @@ h3{font-size:22px;margin:22px 0 8px}
 @media(max-width:380px){.hello{grid-template-columns:minmax(0,1fr) 90px}.hello svg{width:90px;height:90px}}
 .kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .kp div{background:var(--card);border-radius:16px;padding:12px 14px;font-size:15px}
-.kp b{display:block;font-size:clamp(22px,6.5vw,28px);line-height:1.15;white-space:nowrap}
+.kp b{display:block;font-size:clamp(20px,5.5vw,26px);line-height:1.15}
 .kp small{display:block;color:var(--mute)}
 .tipl{list-style:none;padding:0;margin:0}
 .tipl li{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .tipl li b{display:block;font-size:17px;margin-bottom:2px}
+.uc{background:#131722;color:#d1d4dc;border-radius:18px;padding:12px 12px 10px;margin:0 0 14px}
+.uch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 6px}
+.uch b{font-size:17px;color:#fff}
+.rng{display:flex;gap:4px}.rng button{min-height:36px;min-width:44px;font-size:14px;background:#1e222d;color:#d1d4dc;border:1px solid #2a2e39;border-radius:8px;padding:0 8px}
+.rng button[aria-pressed=true]{background:#2962ff;border-color:#2962ff;color:#fff}
+.ufig{position:relative;height:300px}.ufig svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#uinfo{font-size:15px;margin:8px 4px 0;min-height:22px;color:#d1d4dc}
+.ulg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#9aa3b5;margin:6px 4px 0}
+.ulg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.usamp{font-size:13px;color:#f2b83a;margin:6px 4px 0}
 #lock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;z-index:9}
 #lock[hidden]{display:none}
 #lock h2{margin:0;font-size:26px}
@@ -276,6 +286,7 @@ const C={no:{
  bT:"Sjekk mot regningen",bP:m=>`Finn forbruket for ${m} i Elvia-appen eller på strømregningen, og sammenlign med kalkulatoren.`,bL:m=>`Forbruk i ${m} (kWh)`,bEst:(e,b,d)=>`Kalkulatoren regner ${e} kWh, regningen sier ${b} kWh (${d} %).`,bFit:"Juster oppvarmingen så kalkulatoren stemmer",bOk:"Kalkulatoren treffer godt.",
  icsT:"Påminnelse kl. 22",icsP:"Legger inn en påminnelse i kalenderen på hverdager kl. 22: «Nå er strømmen billig». På iPhone åpnes den i Kalender, på Samsung trykker dere på filen som lastes ned.",icsB:"Legg til påminnelse i kalenderen",icsS:"Nå er strømmen billig",icsD:"Start tørketrommel, lading og boblebad nå. Én stor ting om gangen.",
  hT:"Helligdager",hP:"På helligdager er nettleien billig hele døgnet, akkurat som i helgene.",zT:"Tekststørrelse",z1:"Normal",z2:"Stor",z3:"Ekstra stor",
+ ucT:"Strømforbruk per dag",ucTap:"Trykk på en dag for detaljer.",ucG:"Mest på billig tid",ucR:"Mest på dyr tid",ucTop:"Månedens topptimer",ucL:"Nettleie-trinn (5 og 10 kW)",ucS:"Eksempel. Grafen viser ekte tall fra Elvia når den er koblet til under «Mer».",ucInfo:(d,k,p,h,v,c)=>`${d}: ${k} kWh, ca. ${p} kr. Høyest kl. ${h} (${v} kWh). ${c} % på billig tid.`,
  gN:"God natt",gM:"God morgen",gD:"Hei",gE:"God kveld",nmT:"Navn",nmL:"Navnet som står i hilsenen på Oversikt",
  sNo:"Her ser du hvordan strømmen og sparingen går. Kobler du til Elvia under «Mer», ser du ditt faktiske forbruk.",
  sGood:p=>`Strålende! I går brukte du ${p} % av strømmen på billig tid.`,sOk:p=>`Ganske bra! I går var ${p} % av strømmen på billig tid. Litt mer om natten, så blir det enda bedre.`,sBad:p=>`I går var bare ${p} % av strømmen på billig tid. Prøv å flytte tørk, lading og boblebad til etter kl. 22.`,
@@ -336,6 +347,7 @@ const C={no:{
  bT:"Check against the bill",bP:m=>`Find the use for ${m} in the Elvia app or on the bill, and compare with the calculator.`,bL:m=>`Use in ${m} (kWh)`,bEst:(e,b,d)=>`The calculator says ${e} kWh, the bill says ${b} kWh (${d}%).`,bFit:"Adjust heating so the calculator matches",bOk:"The calculator is close.",
  icsT:"Reminder at 22:00",icsP:"Adds a weekday 22:00 reminder to the phone calendar: “Power is cheap now”. On iPhone it opens in Calendar; on Samsung tap the downloaded file.",icsB:"Add reminder to calendar",icsS:"Power is cheap now",icsD:"Start the dryer, charging and hot tub now. One big thing at a time.",
  hT:"Public holidays",hP:"On public holidays the grid fee is cheap all day, just like weekends.",zT:"Text size",z1:"Normal",z2:"Large",z3:"Extra large",
+ ucT:"Power use per day",ucTap:"Tap a day for details.",ucG:"Mostly cheap time",ucR:"Mostly dear time",ucTop:"Month's top hours",ucL:"Grid step lines (5 and 10 kW)",ucS:"Example. The chart shows real Elvia numbers once connected under “More”.",ucInfo:(d,k,p,h,v,c)=>`${d}: ${k} kWh, about ${p} kr. Peak at ${h} (${v} kWh). ${c}% in cheap time.`,
  gN:"Good night",gM:"Good morning",gD:"Hello",gE:"Good evening",nmT:"Name",nmL:"Name shown in the greeting on Overview",
  sNo:"Here you see how power use and savings are going. Connect Elvia under “More” to see your actual use.",
  sGood:p=>`Excellent! Yesterday ${p}% of your power was in cheap time.`,sOk:p=>`Pretty good! Yesterday ${p}% of your power was in cheap time. A bit more at night and it gets even better.`,sBad:p=>`Yesterday only ${p}% of your power was in cheap time. Try moving the dryer, charging and hot tub to after 22:00.`,
@@ -534,8 +546,45 @@ function renderSum(){const c=C[lang],t=T[lang],now=osloNow(),hr=now.getUTCHours(
  if(S.tub.kwh>0)tips.push([c.t3T,c.t3P]);
  tips.push([c.t4T,c.t4P]);
  if(!y)tips.push([c.t5T,c.t5P]);
- $("sumTop").innerHTML=`<div class="hello" style="--c:var(--${bg})"><div><h2>${hi}${nm}!</h2><p>${msg}</p></div>${FIG[fig]}</div><div class="kp">${kp}</div>`;
+ $("sumTop").innerHTML=`<div class="hello" style="--c:var(--${bg})"><div><h2>${hi}${nm}!</h2><p>${msg}</p></div>${FIG[fig]}</div><div class="kp">${kp}</div>
+ <div class="uc"><div class="uch"><b>${c.ucT}</b><div class="rng">${[[7,"7D"],[14,"14D"],[31,"1M"]].map(([d,l])=>`<button type="button" data-rng="${d}" aria-pressed="${urng===d}">${l}</button>`).join("")}</div></div>
+ <div class="ufig"><svg id="uchart" role="img" aria-label="${c.ucT}"></svg></div><p id="uinfo">${c.ucTap}</p>
+ <div class="ulg"><span><i style="background:#26a69a"></i>${c.ucG}</span><span><i style="background:#ef5350"></i>${c.ucR}</span><span><i style="background:#f2b83a;border-radius:50%"></i>${c.ucTop}</span><span><i style="background:#2962ff;height:2px"></i>${c.ucL}</span></div>
+ ${useSample()?`<p class="usamp">${c.ucS}</p>`:""}</div>`;
+ uro.observe($("uchart"));
  $("sumBot").innerHTML=`<h3>${c.tipsH}</h3><ul class="tipl">${tips.map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join("")}</ul>`}
+/* ---- usage candles (trading-style) ---- */
+let urng=+store.get("sp_urng","14");
+const useSample=()=>!(EL&&EL.hours&&EL.hours.length>=24);
+function sampleHours(){const out=[],now=osloNow(),start=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-31*864e5;let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+ for(let d=0;d<31;d++)for(let h=0;h<24;h++){let v=1.1+rnd()*.6;if(h>=7&&h<=9)v+=1+rnd();if(h>=16&&h<=19)v+=2+rnd()*2.5;if(h>=22||h<=2)v+=(d%3===0?6.5:2.2)*(.6+rnd()*.4);if(d%7===4&&h===18)v+=4;out.push({t:start+(d*24+h)*36e5-36e5,v:Math.round(v*10)/10})}return out}
+function dayStats(){const src=useSample()?sampleHours():EL.hours,by={};
+ for(const x of src){const o=useSample()?new Date(x.t+36e5):osloOf(new Date(x.t)),k=dk(o);(by[k]=by[k]||[]).push({h:o.getUTCHours(),v:x.v,k:kind(o)})}
+ const today=dk(osloNow());
+ return Object.keys(by).sort().filter(k=>k!==today||by[k].length>=20).map(k=>{const a=by[k],vs=a.map(x=>x.v).sort((p,q)=>p-q),q=f=>vs[Math.min(vs.length-1,Math.floor(f*vs.length))],top=a.reduce((m,x)=>x.v>m.v?x:m,a[0]),tot=a.reduce((s,x)=>s+x.v,0),cheap=a.filter(x=>x.k!=="day").reduce((s,x)=>s+x.v,0);
+  return{k,min:vs[0],max:vs[vs.length-1],q1:q(.25),q3:q(.75),top,tot,cost:a.reduce((s,x)=>s+x.v*price(x.k)/100,0),cp:tot?cheap/tot*100:0}})}
+let UD=[];
+function drawUse(){const sv=$("uchart");if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;const c=C[lang];
+ const all=dayStats();UD=all.slice(-urng);if(!UD.length){sv.innerHTML="";return}
+ const L=6,R=46,T=12,B=26,n=UD.length,cw=(W-L-R)/n,top3=useSample()?[]:(EL.max||[]).map(x=>dk(osloOf(new Date(x.t))));
+ const yMax=Math.max(6,...UD.map(d=>d.max))*1.2,y=v=>T+(H-T-B)*(1-v/yMax);
+ let g="";const step=yMax>12?4:2;for(let v=0;v<yMax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#2a2e39"/><text x="${W-R+6}" y="${y(v)+4}" font-size="11" fill="#787b86">${v} kW</text>`;
+ for(const lv of [5,10])if(lv<yMax)g+=`<line x1="${L}" x2="${W-R}" y1="${y(lv)}" y2="${y(lv)}" stroke="#2962ff" stroke-width="1.5"/><rect x="${W-R+2}" y="${y(lv)-9}" width="${R-4}" height="18" rx="3" fill="#2962ff"/><text x="${W-R+6}" y="${y(lv)+4}" font-size="11" fill="#fff">${lv} kW</text>`;
+ const lblEvery=Math.ceil(n/(W<520?5:8));
+ UD.forEach((d,i)=>{const x=L+i*cw+cw/2,col=d.cp>=50?"#26a69a":"#ef5350",bw=Math.max(2,cw*.6);
+  g+=`<line x1="${x}" x2="${x}" y1="${y(d.max)}" y2="${y(d.min)}" stroke="${col}" stroke-width="1.5"/><rect x="${x-bw/2}" y="${y(d.q3)}" width="${bw}" height="${Math.max(1.5,y(d.q1)-y(d.q3))}" fill="${col}"/>`;
+  const isTop=top3.includes(d.k)||(useSample()&&[...UD].sort((a,b)=>b.max-a.max).slice(0,3).includes(d));
+  if(isTop)g+=`<circle cx="${x}" cy="${y(d.max)-7}" r="4.5" fill="#f2b83a"/>`;
+  if(i%lblEvery===0){const dd=new Date(d.k+"T12:00:00Z");g+=`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#787b86">${dd.getUTCDate()}.${dd.getUTCMonth()+1}</text>`}});
+ const mxD=UD.reduce((m,d)=>d.max>m.max?d:m,UD[0]),mi=UD.indexOf(mxD),mxX=L+mi*cw+cw/2,lx=Math.min(Math.max(mxX,L+40),W-R-40);
+ g+=`<text x="${lx}" y="${Math.max(11,y(mxD.max)-16)}" text-anchor="middle" font-size="11" font-weight="700" fill="#f2b83a">${fmt(mxD.max,1)} kW kl. ${hh(mxD.top.h)}</text>`;
+ if(selU!=null&&UD[selU]){const x=L+selU*cw+cw/2;g=`<rect x="${x-cw/2}" y="${T}" width="${cw}" height="${H-T-B}" fill="#2a2e39" opacity=".6"/>`+g}
+ sv.innerHTML=g}
+let selU=null;
+const uro=new ResizeObserver(drawUse);
+function uInfo(i){const d=UD[i],c=C[lang];if(!d)return;const dd=new Date(d.k+"T12:00:00Z");$("uinfo").textContent=c.ucInfo(`${T[lang].days[dd.getUTCDay()]} ${dd.getUTCDate()}.${dd.getUTCMonth()+1}.`,fmt(d.tot,0),kr(d.cost),hh(d.top.h),fmt(d.top.v,1),fmt(d.cp,0))}
+$("graph").addEventListener("click",e=>{const b=e.target.closest("button[data-rng]");if(b){urng=+b.dataset.rng;store.set("sp_urng",String(urng));selU=null;renderSum();return}
+ const sv=e.target.closest("#uchart");if(sv&&UD.length){const r=sv.getBoundingClientRect(),cw=(r.width-52)/UD.length,i=Math.max(0,Math.min(UD.length-1,Math.floor((e.clientX-r.left-6)/cw)));selU=i;drawUse();uInfo(i)}});
 /* ---- More tab ---- */
 const HOLN={no:{"01-01":"Nyttårsdag","05-01":"1. mai","05-17":"17. mai","12-25":"1. juledag","12-26":"2. juledag",[-3]:"Skjærtorsdag",[-2]:"Langfredag",0:"1. påskedag",1:"2. påskedag",39:"Kristi himmelfartsdag",49:"1. pinsedag",50:"2. pinsedag"},
  en:{"01-01":"New Year's Day","05-01":"May Day","05-17":"Constitution Day","12-25":"Christmas Day","12-26":"Boxing Day",[-3]:"Maundy Thursday",[-2]:"Good Friday",0:"Easter Sunday",1:"Easter Monday",39:"Ascension Day",49:"Whit Sunday",50:"Whit Monday"}};
